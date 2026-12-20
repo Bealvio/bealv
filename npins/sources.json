@@ -11,10 +11,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.30.2",
-      "revision": "30cca36d32328a78dc96c51db966ce629d5b72db",
-      "url": "https://api.github.com/repos/cloudnative-pg/cloudnative-pg/tarball/refs/tags/v1.30.2",
-      "hash": "sha256-9/LnPIrGD482YAFt6pevRAaZp5r/SW1pR2sNbmADX+U="
+      "version": "v1.31.0",
+      "revision": "54fbfc4b2140883a972342df6242966cdf62049e",
+      "url": "https://api.github.com/repos/cloudnative-pg/cloudnative-pg/tarball/refs/tags/v1.31.0",
+      "hash": "sha256-28Xnq+a7RQGkmU2PvNOTqp8Hqksml6fTP5FRTASgIAs="
     },
     "contour": {
       "type": "GitRelease",
