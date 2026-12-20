@@ -43,10 +43,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.8.0",
-      "revision": "097189ef2149d01edab647fb646e0d75695bdb12",
-      "url": "https://api.github.com/repos/dragonflydb/dragonfly-operator/tarball/refs/tags/v1.8.0",
-      "hash": "sha256-9kveRqEYykkHIPk8cYCvD8PdG6VrTvzfFLPxZ0hs7l4="
+      "version": "v1.9.0",
+      "revision": "d98278017ae153388650b95a3f75512b2d492577",
+      "url": "https://api.github.com/repos/dragonflydb/dragonfly-operator/tarball/refs/tags/v1.9.0",
+      "hash": "sha256-5VRTIphs4mZShWnlyeLasJpJ1LwblIVLNr/C9RF/uKA="
     },
     "gateway-api": {
       "type": "GitRelease",
