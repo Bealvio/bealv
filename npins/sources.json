@@ -59,10 +59,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.7.0",
-      "revision": "e26d183dbbc1bb782b78addbd26faba03955c152",
-      "url": "https://api.github.com/repos/kubernetes-sigs/gateway-api/tarball/refs/tags/v1.7.0",
-      "hash": "sha256-gZ4vp7BgHaej34AYy70wVYA5Ha/P5/3sn2BR0Kv6LoU="
+      "version": "v1.7.1",
+      "revision": "1f723f2ee5474d6d375cecabe132415ed3ad0bef",
+      "url": "https://api.github.com/repos/kubernetes-sigs/gateway-api/tarball/refs/tags/v1.7.1",
+      "hash": "sha256-tNqJDs86isY1JkGJTS8ydPwgE9iBiGAS1d8UP3ZZtAk="
     },
     "grafana-operator": {
       "type": "GitRelease",
