@@ -34,6 +34,9 @@ spec:
               value: "false"
             - name: INVITATIONS_ALLOWED
               value: "false"
+            # 1.38 flipped the default to true; keep the previous behaviour
+            - name: ENFORCE_SINGLE_ORG_WITH_RESET_PW_POLICY
+              value: "false"
             - name: SHOW_PASSWORD_HINT
               value: "false"
             - name: WEBSOCKET_ENABLED
