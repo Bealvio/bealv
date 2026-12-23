@@ -27,10 +27,10 @@
       "version_upper_bound": null,
       "release_prefix": null,
       "submodules": false,
-      "version": "v1.33.8",
-      "revision": "d8d1554f38714b7cd82dba353223e4014e37e56b",
-      "url": "https://api.github.com/repos/projectcontour/contour/tarball/refs/tags/v1.33.8",
-      "hash": "sha256-0VSKrxY//hzBM1aGjxMhO0cPl60O0bcjOQnvogYNDd8="
+      "version": "v1.34.0",
+      "revision": "6676a3df3e592203b433790c31320279bea0556e",
+      "url": "https://api.github.com/repos/projectcontour/contour/tarball/refs/tags/v1.34.0",
+      "hash": "sha256-Qt/ZW1MQ/BIalaFeSUTvT2OxLOebX6zmovzl5cRqbsE="
     },
     "dragonfly-operator": {
       "type": "GitRelease",
