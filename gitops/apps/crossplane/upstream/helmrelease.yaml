@@ -13,8 +13,27 @@ spec:
         kind: HelmRepository
         name: crossplane
         namespace: crossplane-system
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Deployment
+              name: crossplane.*
+            patch: |
+              - op: add
+                path: /spec/strategy
+                value:
+                  type: RollingUpdate
+                  rollingUpdate:
+                    maxSurge: 0
+                    maxUnavailable: 1
   values:
     replicas: 1
+    # One copy of each: no leader lock (a Lease write every 2s). The post-renderer
+    # stops the old copy before the new one starts.
+    leaderElection: false
+    rbacManager:
+      leaderElection: false
     deploymentStrategy: RollingUpdate
     image:
       repository: xpkg.upbound.io/crossplane/crossplane

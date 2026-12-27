@@ -1,2 +1,24 @@
 resources:
   - upstream/
+patches:
+  # One copy only: no leader lock (a Lease write every 2s), and the old copy is
+  # stopped before the new one starts. Don't scale it past 1.
+  - patch: |
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: dragonfly-operator-controller-manager
+        namespace: dragonfly-operator-system
+      spec:
+        strategy:
+          type: RollingUpdate
+          rollingUpdate:
+            maxSurge: 0
+            maxUnavailable: 1
+        template:
+          spec:
+            containers:
+              - name: manager
+                args:
+                  - --health-probe-bind-address=:8081
+                  - --metrics-bind-address=127.0.0.1:8080

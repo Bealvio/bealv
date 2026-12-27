@@ -16,3 +16,10 @@ spec:
         kind: HelmRepository
         name: kgateway
         namespace: kgateway-system
+  values:
+    controller:
+      # Leader Lease renewed every 10s instead of 2s (etcd writes).
+      leaderElection:
+        leaseDuration: 60s
+        renewDeadline: 50s
+        retryPeriod: 10s

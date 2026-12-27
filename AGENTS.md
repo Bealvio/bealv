@@ -119,6 +119,8 @@ Other details:
 - CNPG clusters set `enablePDB: false`: they are single-instance on a 2-node cluster, where the operator's `*-primary` PDB only blocks node drains during CAPI rollouts (downtime is accepted). Keep it on new clusters.
 - CNPG operator resources: `apps/cnpg/controller-resources-patch.yaml` raises upstream's 100m CPU limit (it was throttled and slow to honour `nodeMaintenanceWindow` during node drains).
 
+- Leader locks are slowed down to spare kamaji-etcd: kgateway renews every 10s; Crossplane and the Dragonfly operator have no lock and `maxSurge: 0`, so don't scale them past 1 replica.
+
 ## Backups
 
 `gitops/apps/pvc-backups` (Kustomization `pvc-backups`): Velero Schedules on this cluster, kopia file-level backups to bucket `velero-bealv` on minio-clusters (mgmt, ~98Gi), kept 7 days.
