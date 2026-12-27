@@ -30,7 +30,6 @@ spec:
       - prowlarr
       - qbittorrent
       - radarr
-      - requestrr
       - seerr
       - shop
       - sonarr

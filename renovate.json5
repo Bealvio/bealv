@@ -152,11 +152,6 @@
       groupName: "actions-runner-controller",
     },
     {
-      description: "mortis only works with the same version of memos",
-      matchPackageNames: ["neosmemo/memos", "ghcr.io/mudkipme/mortis"],
-      groupName: "memos",
-    },
-    {
       description: "jellyfin went from 10.11.x to two-part tags (12.x), which docker versioning treats as incompatible",
       matchPackageNames: ["jellyfin/jellyfin"],
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$",

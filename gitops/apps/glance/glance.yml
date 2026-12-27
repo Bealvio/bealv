@@ -222,7 +222,7 @@ pages:
               </div>
               <div>
                 <b>2. Start watching</b>
-                <p>Open <a href="https://jellyfin.bealv.io" target="_blank" rel="noreferrer">Jellyfin</a>. Something missing? Request it on <a href="https://ombi.bealv.io" target="_blank" rel="noreferrer">Ombi</a>. On a TV, choose Quick Connect and enter its code in Jellyfin on your phone.</p>
+                <p>Open <a href="https://jellyfin.bealv.io" target="_blank" rel="noreferrer">Jellyfin</a>. Something missing? Request it on <a href="https://seerr.bealv.io" target="_blank" rel="noreferrer">Seerr</a>. On a TV, choose Quick Connect and enter its code in Jellyfin on your phone.</p>
               </div>
               <div>
                 <b>3. Something not working?</b>
@@ -264,9 +264,9 @@ pages:
                 check-url: https://jellyfin.bealv.io/health
                 icon: di:jellyfin
                 timeout: 8s
-              - title: Ombi | Request films and series
-                url: https://ombi.bealv.io
-                icon: di:ombi
+              - title: Seerr | Request films and series
+                url: https://seerr.bealv.io
+                icon: di:seerr
                 timeout: 8s
               - title: Komga | Read comics, manga and books
                 url: https://komga.bealv.io
@@ -285,10 +285,6 @@ pages:
                 url: https://pass.bealv.io
                 check-url: https://pass.bealv.io/alive
                 icon: auto-invert di:vaultwarden
-                timeout: 8s
-              - title: Memos | Quick notes
-                url: https://memos.bealv.io
-                icon: auto-invert di:memos
                 timeout: 8s
               - title: Outline | Shared documentation
                 url: https://doc.bealv.io
@@ -328,7 +324,7 @@ pages:
           # Keys: secrets.yaml (Vault).
           - type: custom-api
             title: Downloading
-            title-url: https://ombi.bealv.io
+            title-url: https://seerr.bealv.io
             cache: 1m
             url: http://sonarr.sonarr:8989/api/v3/queue
             headers:
@@ -484,10 +480,6 @@ pages:
               - title: qBittorrent | Download client
                 url: https://qbittorrent.bealv.lan
                 icon: di:qbittorrent
-                timeout: 8s
-              - title: Requestrr | Requests from Discord
-                url: https://requestrr.bealv.lan
-                icon: di:requestrr
                 timeout: 8s
               - title: FMD2 | Manga downloads
                 url: https://fmd2.bealv.lan

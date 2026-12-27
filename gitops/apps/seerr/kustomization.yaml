@@ -6,6 +6,7 @@ resources:
   - deploy.yaml
   - service.yaml
   - httproute.yaml
+  - httproute-ombi.yaml
   - pvc.yaml
   - oauth2-proxy
 configMapGenerator:
