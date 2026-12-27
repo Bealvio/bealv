@@ -264,6 +264,11 @@ pages:
                 check-url: https://jellyfin.bealv.io/health
                 icon: di:jellyfin
                 timeout: 8s
+              - title: Party | Watch or listen together with friends
+                url: https://party.bealv.io
+                check-url: https://party.bealv.io/healthz
+                icon: mdi:party-popper
+                timeout: 8s
               - title: Seerr | Request films and series
                 url: https://seerr.bealv.io
                 icon: di:seerr

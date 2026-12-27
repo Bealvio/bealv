@@ -166,6 +166,14 @@ Same palette and logo on Jellyfin, Komga, Seerr and Vaultwarden (`<app>/branding
 - Rollback: scale to 0, replace the contents of `/config` with `pre-12/config` from that PVC, and set the image back to 10.11.11 without the initContainer.
 - Once 12 has proved itself, remove the initContainer, the script and the PVC.
 
+## RPCU Party
+
+`gitops/apps/party`: `party.bealv.io`, watch Jellyfin or YouTube together. Any Bealv account signs in; a party's link is its invitation. Runs in the namespace `jellyfin`.
+
+- Images are RPCU's (`zot.rpcu.io/public/party` and `party-bridge`, tag = commit of `RPCU/party`), not rebuilt here and ignored by Renovate. Keep both on the same commit.
+- `party-bridge` is an initContainer of Jellyfin that copies a plugin into `/config/plugins`. It is built for one Jellyfin version (`jellyfin-bridge/PartyBridge.csproj`): **before merging a Jellyfin upgrade, check that a build for it exists** and bump it in the same PR.
+- The plugin finds accounts through the files of the "Jellyfin Security" plugin, which Bealv doesn't use. **After someone's first Jellyfin sign-in, run `gitops/apps/party/link-accounts.sh`**; without it that person can use YouTube but not Jellyfin films. The files are on Jellyfin's volume, in `plugins/configurations/TwoFactorAuth/users`. Remove them before installing Jellyfin Security.
+
 ## Suspended Kustomizations
 
 Some Kustomizations get suspended by hand on the live cluster (`flux suspend`); that isn't in git. As of 2026-10-02: `arc`, `prowlarr`, `radarr`, `sonarr`, `spegel`. Resuming applies the current `main`, and with `prune: true` Flux deletes anything in the old inventory that the new build no longer has. Before `flux resume`, diff `kubectl -n flux-system get kustomization <name> -o jsonpath='{.status.inventory.entries[*].id}'` against the object IDs of `kustomize build <path>` (`<ns>_<name>_<group>_<kind>`); resume only if nothing would disappear.

@@ -1,0 +1,30 @@
+# Key between RPCU Party (../party) and its small plugin in Jellyfin, generated
+# once here. It opens the plugin's routes and nothing else in Jellyfin.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: party-bridge
+spec:
+  length: 48
+  digits: 10
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: party-bridge
+spec:
+  refreshInterval: "0"
+  target:
+    name: party-bridge
+    template:
+      data:
+        key: "{{ .password }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: party-bridge

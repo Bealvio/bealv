@@ -1,0 +1,24 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: party
+  labels:
+    probe: enabled
+spec:
+  parentRefs:
+    - name: https
+      namespace: kgateway-system
+  hostnames:
+    - "party.bealv.io"
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      # The page keeps one answer open for live updates: never cut it.
+      timeouts:
+        request: "0s"
+        backendRequest: "0s"
+      backendRefs:
+        - name: party
+          port: 8080
