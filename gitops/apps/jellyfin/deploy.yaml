@@ -28,7 +28,7 @@ spec:
         # One-shot: backs up /config and swaps the plugins before the first start
         # of Jellyfin 12, then does nothing. See AGENTS.md "Jellyfin 12".
         - name: upgrade-12
-          image: alpine:3.23
+          image: alpine:3.25
           command: ["/bin/sh", "/upgrade/upgrade-12.sh"]
           volumeMounts:
             - name: config
