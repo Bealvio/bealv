@@ -4,6 +4,26 @@ metadata:
   name: provider-zitadel
 spec:
   package: xpkg.upbound.io/banhcanh/provider-zitadel:v0.9.0
+  runtimeConfigRef:
+    name: provider-zitadel
+---
+# Each check of a resource logs in to Zitadel again: at the default --poll=10m
+# that was ~4900 sessions a day, kept forever in its event table. Changes in Git
+# are still applied at once; --poll only paces the detection of manual changes.
+apiVersion: pkg.crossplane.io/v1beta1
+kind: DeploymentRuntimeConfig
+metadata:
+  name: provider-zitadel
+spec:
+  deploymentTemplate:
+    spec:
+      selector: {}
+      template:
+        spec:
+          containers:
+            - name: package-runtime
+              args:
+                - --poll=1h
 ---
 apiVersion: zitadel.didactiklabs.io/v1beta1
 kind: ProviderConfig

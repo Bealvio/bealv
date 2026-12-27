@@ -26,8 +26,9 @@ spec:
             requests:
               memory: 256Mi
               cpu: 100m
+            # 800Mi was OOM-killed ~5 times a day, during subtitle searches
             limits:
-              memory: 800Mi
+              memory: 1536Mi
               cpu: 1
           ports:
             - name: bazarr
