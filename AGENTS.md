@@ -121,6 +121,14 @@ Other details:
 
 - Leader locks are slowed down to spare kamaji-etcd: kgateway renews every 10s; Crossplane and the Dragonfly operator have no lock and `maxSurge: 0`, so don't scale them past 1 replica.
 
+## Homepage (Glance)
+
+`gitops/apps/glance`: `home.bealv.io`, modelled on RPCU's (RPCU/atlas `clusters/production/glance`). It replaced gethomepage on 2026-12-27.
+
+- `glance.yml` is the whole config; a change rolls the pods. **Add every new app with a URL**: public ones on the page `Bealv`, `*.lan` ones on `Internal` (with `css-class: bealv-internal`). Titles are `Name | short description`; a script in `document.head` splits them.
+- The page is public, without login: it shows the app list, the download queue and the nodes' load. API keys (`secrets.yaml`) stay server-side.
+- Branding: palette in `theme` (from the GitHub avatar: pink, cyan, yellow, dark violet), images in `assets/`. They are named `*.img` because Flux drops `*.png` from its artifact.
+
 ## Backups
 
 `gitops/apps/pvc-backups` (Kustomization `pvc-backups`): Velero Schedules on this cluster, kopia file-level backups to bucket `velero-bealv` on minio-clusters (mgmt, ~98Gi), kept 7 days.
