@@ -15,6 +15,9 @@
   automerge: false,
   // Let fresh releases settle before proposing them.
   minimumReleaseAge: "2 days",
+  // Registries without release dates (GHCR, OCI charts) are proposed at once
+  // instead of staying pending forever. Everything is still reviewed by hand.
+  minimumReleaseAgeBehaviour: "timestamp-optional",
   // The update-chan app has no "Commit statuses" permission: don't publish
   // renovate/* status checks (a 403 there makes Renovate abort the run).
   statusCheckNames: {
