@@ -77,6 +77,8 @@ spec:
                   - |
                     sed -i 's/enableThemeSongs:function(){return w}/enableThemeSongs:function(){return _}/g' /jellyfin/jellyfin-web/main.jellyfin.bundle.js
                     sed -i 's/this.get("libraryPageSize",!1),10);return 0===t?0:t||100}/this.get("libraryPageSize",!1),10);return 0===t?0:t||0}/g' /jellyfin/jellyfin-web/main.jellyfin.bundle.js
+                    # Cosmetic only: a failing postStart would kill the container
+                    sh /branding/apply.sh /branding /jellyfin/jellyfin-web || true
           volumeMounts:
             - name: config
               mountPath: /config
@@ -98,7 +100,13 @@ spec:
             - name: customcss
               mountPath: /jellyfin/jellyfin-web/custom.css
               subPath: custom.css
+            - name: branding
+              mountPath: /branding
+              readOnly: true
       volumes:
+        - name: branding
+          configMap:
+            name: jellyfin-branding
         - name: config
           persistentVolumeClaim:
             claimName: config

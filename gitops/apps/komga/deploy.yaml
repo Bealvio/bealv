@@ -16,6 +16,34 @@ spec:
       labels: *default
     spec:
       terminationGracePeriodSeconds: 10
+      # Bealv theme: the web UI lives inside the jar, so patched copies of a few
+      # files go to an emptyDir placed before it on the classpath (branding/brand.py).
+      # Keep both komga image tags the same.
+      initContainers:
+        - name: branding-jar
+          image: gotson/komga:1.30.3
+          command: ["cp", "/app/application.jar", "/work/application.jar"]
+          resources: &initResources
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: branding-web
+              mountPath: /work
+        - name: branding
+          image: python:3.15-alpine
+          command: ["sh", "-c"]
+          args:
+            - python3 /branding/brand.py /work/application.jar /branding /work/web || true; rm -f /work/application.jar
+          resources: *initResources
+          volumeMounts:
+            - name: branding-web
+              mountPath: /work
+            - name: branding
+              mountPath: /branding
+              readOnly: true
       containers:
         - name: komga
           # Conso mesuree < 10m au repos : la reservation a 500m bloquait
@@ -28,6 +56,16 @@ spec:
               memory: 2000Mi
               cpu: 1
           image: gotson/komga:1.30.3
+          # The image's own command, with `-jar application.jar` replaced by an
+          # explicit classpath + main class. Compare with the image on upgrades.
+          command:
+            - java
+            - -Dspring.profiles.include=docker
+            - --enable-native-access=ALL-UNNAMED
+            - -cp
+            - /branding/web:application.jar
+            - org.gotson.komga.ApplicationKt
+            - --spring.config.additional-location=file:/config/
           ports:
             - name: komga
               containerPort: 25600
@@ -77,6 +115,9 @@ spec:
               mountPath: /config
             - name: mangas
               mountPath: /mangas
+            - name: branding-web
+              mountPath: /branding
+              readOnly: true
           readinessProbe:
             tcpSocket:
               port: komga
@@ -88,6 +129,11 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 20
       volumes:
+        - name: branding
+          configMap:
+            name: komga-branding
+        - name: branding-web
+          emptyDir: {}
         - name: config
           persistentVolumeClaim:
             claimName: config

@@ -1,0 +1,64 @@
+/* Bealv theme for Komga: homepage palette (../../glance/glance.yml `theme`).
+   Vuetify writes its colours to :root custom properties at run time, hence the
+   doubled selectors. The book reader keeps its own (user-chosen) background. */
+:root:root {
+  --v-secondary-base: #4fd4e2 !important;
+  --v-accent-base: #f651a1 !important;
+}
+:root:root:has(.theme--dark.v-application) {
+  --v-primary-base: #f651a1 !important;
+}
+:root:root:has(.theme--light.v-application) {
+  --v-primary-base: #b01d64 !important;
+}
+
+.theme--dark.v-application.v-application {
+  background: #1b1424;
+}
+.theme--dark.v-application
+  :is(
+    .v-toolbar:not(.primary, .secondary, .accent),
+    .v-navigation-drawer,
+    .v-footer,
+    .v-tabs > .v-tabs-bar
+  ) {
+  background-color: #261c34 !important;
+}
+.theme--dark.v-application
+  :is(
+    .theme--dark.v-card,
+    .theme--dark.v-list,
+    .theme--dark.v-tabs-items,
+    .theme--dark.v-data-table
+  ) {
+  background-color: #2a1f38;
+}
+.theme--dark.v-application .theme--dark.v-expansion-panels .v-expansion-panel {
+  background-color: #2a1f38;
+}
+.theme--dark.v-application
+  .theme--dark.v-text-field--solo
+  > .v-input__control
+  > .v-input__slot {
+  background-color: #1b1424;
+}
+.theme--dark.v-application .v-navigation-drawer .theme--dark.v-list {
+  background-color: transparent;
+}
+.theme--dark.v-application
+  .theme--dark.v-btn--fab.v-btn--has-bg:not(.primary, .secondary, .accent) {
+  background-color: #3e314e;
+}
+.theme--light.v-application.v-application {
+  background: #f3eff5;
+}
+
+/* Dark text on the pink buttons: easier to read than white */
+.theme--dark.v-application .v-btn.primary {
+  color: #410b25;
+}
+
+/* Logo (an inline background-image) */
+.v-image__image[style*="img/logo."] {
+  background-image: url(../img/bealv.png) !important;
+}

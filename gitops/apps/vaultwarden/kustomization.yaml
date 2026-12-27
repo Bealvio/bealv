@@ -6,3 +6,13 @@ resources:
   - service.yaml
   - httproute.yaml
   - secrets.yaml
+configMapGenerator:
+  # Bealv theme and images (a change restarts the app). PNGs are stored
+  # as *.img: Flux source-controller drops *.png from the artifact.
+  - name: vaultwarden-branding
+    files:
+      - user.vaultwarden.scss.hbs=branding/bealv.scss.hbs
+      - favicon.png=branding/favicon.img
+      - logo.png=branding/icon-192.img
+      - icon-512.png=branding/icon-512.img
+      - touch-icon.png=branding/touch-icon.img

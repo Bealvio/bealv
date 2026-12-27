@@ -129,6 +129,15 @@ Other details:
 - The page is public, without login: it shows the app list, the download queue and the nodes' load. API keys (`secrets.yaml`) stay server-side.
 - Branding: palette in `theme` (from the GitHub avatar: pink, cyan, yellow, dark violet), images in `assets/`. They are named `*.img` because Flux drops `*.png` from its artifact.
 
+### Bealv branding on the apps
+
+Same palette and logo on Jellyfin, Komga and Vaultwarden (`<app>/branding/`, ConfigMap `<app>-branding`; adapted from RPCU/atlas). Change them together with `glance.yml` `theme`. They depend on upstream internals, so look at the UI after an upgrade:
+
+- Jellyfin: `apply.sh` runs from postStart and patches `index.html`; `bealv.css` recolours the ElegantFin theme loaded by Dashboard > Branding. `bealv.js` starts each browser once on 12's "Legacy" layout, which ElegantFin supports.
+- Komga: `brand.py` (init container) writes patched files placed before the jar on the classpath. The image tag is in two places, and `command` repeats the image's own.
+- Vaultwarden: `bealv.scss.hbs` uses the upstream hook `user.vaultwarden.scss.hbs`; icons are mounted over the web vault's.
+- On an error, Jellyfin and Komga keep their stock look.
+
 ## Backups
 
 `gitops/apps/pvc-backups` (Kustomization `pvc-backups`): Velero Schedules on this cluster, kopia file-level backups to bucket `velero-bealv` on minio-clusters (mgmt, ~98Gi), kept 7 days.
