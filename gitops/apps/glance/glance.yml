@@ -294,10 +294,6 @@ pages:
                 url: https://trek.bealv.io
                 icon: mdi:map-marker-path
                 timeout: 8s
-              - title: Money | Shared expenses
-                url: https://money.bealv.io
-                icon: mdi:cash-multiple
-                timeout: 8s
               - title: Chihiro | Kubernetes clusters
                 url: https://chihiro.bealv.io
                 icon: mdi:kubernetes
