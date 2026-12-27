@@ -40,7 +40,7 @@ spec:
         # RPCU Party's plugin (../party). Built for one Jellyfin version: an
         # upgrade of the image below needs a build for that version.
         - name: party-bridge
-          image: zot.rpcu.io/public/party-bridge:251b7fcf
+          image: zot.rpcu.io/public/party-bridge:c4016dee
           command:
             - sh
             - -c
