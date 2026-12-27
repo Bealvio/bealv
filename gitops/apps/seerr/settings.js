@@ -10,6 +10,9 @@ const cfg = fs.existsSync(file)
   : {};
 
 cfg.main = {
+  // 4 = not set up yet. Without it, Seerr takes the file for an Overseerr
+  // install to migrate, and exits.
+  mediaServerType: 4,
   ...cfg.main,
   applicationUrl: "https://seerr.bealv.io",
   oidcLogin: true,
