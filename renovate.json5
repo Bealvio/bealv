@@ -93,6 +93,15 @@
       ],
       datasourceTemplate: "docker",
     },
+    {
+      customType: "regex",
+      description: "Crossplane packages (`package: xpkg…`)",
+      managerFilePatterns: ["/^gitops/.+\\.ya?ml$/"],
+      matchStrings: [
+        "package:\\s*[\"']?(?<depName>xpkg\\.[^:\\s\"']+):(?<currentValue>[^\\s\"'@]+)",
+      ],
+      datasourceTemplate: "docker",
+    },
   ],
   packageRules: [
     {

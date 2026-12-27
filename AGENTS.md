@@ -68,6 +68,7 @@ What is covered:
 | `npins/sources.json` release pins: cloudnative-pg, contour, dragonfly-operator, gateway-api                                                              | custom regex → `postUpgradeTasks` |
 | CloudNativePG `imageName` (postgres majors disabled)                                                                                                     | custom regex                      |
 | Values with a `# renovate: datasource=<ds> depName=<name>` comment on the line above: Grafana CR version, immich server tag, the Renovate version itself | custom regex                      |
+| Crossplane packages (`package: xpkg.…`)                                                                                                                  | custom regex                      |
 | pz-control Go module (weekly, `go mod tidy`) and its Dockerfile                                                                                          | `gomod` / `dockerfile`            |
 | Workflow actions (weekly, grouped)                                                                                                                       | `github-actions`                  |
 
