@@ -428,10 +428,6 @@ pages:
                 url: https://vault.bealv-mgmt.lan
                 icon: auto-invert di:hashicorp-vault
                 timeout: 8s
-              - title: Kamaji | Control planes of the clusters
-                url: https://kamaji.bealv-mgmt.lan/ui
-                icon: mdi:kubernetes
-                timeout: 8s
               - title: Velero | Backups of the apps
                 url: https://velero.bealv.lan
                 icon: di:velero
