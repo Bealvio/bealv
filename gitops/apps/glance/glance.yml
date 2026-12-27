@@ -298,10 +298,6 @@ pages:
                 url: https://money.bealv.io
                 icon: mdi:cash-multiple
                 timeout: 8s
-              - title: Budget | Plan and follow your budget (Actual)
-                url: https://budget.bealv.io
-                icon: di:actual-budget
-                timeout: 8s
               - title: Chihiro | Kubernetes clusters
                 url: https://chihiro.bealv.io
                 icon: mdi:kubernetes
