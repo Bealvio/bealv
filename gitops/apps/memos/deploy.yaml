@@ -18,7 +18,8 @@ spec:
     spec:
       containers:
         - name: memos
-          image: neosmemo/memos:stable
+          # Mortis only works with the same Memos version: upgrade both together.
+          image: neosmemo/memos:26.11.3
           env:
             - name: MEMOS_MODE
               value: "prod"
