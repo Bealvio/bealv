@@ -38,7 +38,7 @@ The iGPU (`gpu.intel.com/i915`, Intel GVT-g vGPU) is only on the alt/GPU worker 
 
 ### Exposing services
 
-- **Public (`*.bealv.io`)** — preferred, current pattern: an `HTTPRoute` with `parentRefs: [{name: https, namespace: kgateway-system}]` (kgateway `Gateway/https`, TLS via cert-manager issuer `bealvio`, DNS via external-dns/Cloudflare). There is also a contour `external` Gateway/ingress class fronted by `cloudflared` in `apps/ingress-controller-external`.
+- **Public (`*.bealv.io`)** — preferred, current pattern: an `HTTPRoute` with `parentRefs: [{name: https, namespace: kgateway-system}]` (kgateway `Gateway/https`, TLS via cert-manager issuer `bealvio`, DNS via external-dns/Cloudflare). HTTPS listeners set the option `kgateway.dev/ecdh-curves` (post-quantum key exchange first); copy it to new ones. There is also a contour `external` Gateway/ingress class fronted by `cloudflared` in `apps/ingress-controller-external`.
 - **Legacy Ingress** (see README): internal `*.bealv.lan` with issuer `bealv`, or external with `ingressClassName: external` + issuer `bealvio`. Add label `probe: enabled` for blackbox monitoring.
 
 ## Environment & tooling
