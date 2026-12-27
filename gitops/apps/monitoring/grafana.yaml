@@ -8,7 +8,7 @@ metadata:
     alertmanager-default: "true"
 spec:
   # renovate: datasource=docker depName=grafana/grafana
-  version: 13.2.2
+  version: 13.4.1
   config:
     server:
       root_url: https://grafana.bealv.lan
