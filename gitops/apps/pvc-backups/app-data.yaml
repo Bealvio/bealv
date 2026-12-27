@@ -16,7 +16,6 @@ spec:
     defaultVolumesToFsBackup: true
     includedNamespaces:
       - bazarr
-      - fmd2
       - golinks
       - hhf
       - jellyfin
