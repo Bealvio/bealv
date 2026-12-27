@@ -93,6 +93,8 @@ Other details:
 
 ### Renovate gotchas
 
+- **devenv in the workflow comes from `nixos-26.11`,** not `nixpkgs-unstable`: unstable's devenv stopped building on 2026-12-25 (libgit2 2.0) and every run failed before Renovate started.
+- **A tag scheme change hides updates:** docker versioning only compares tags with the same number of parts, so jellyfin 12.x was never proposed over 10.11.x until it got a `regex:` versioning rule.
 - **Missing app permissions:**
   - The `update-chan` app has no _Commit statuses_ permission. A 403 when Renovate sets a `renovate/*` status makes it abort the whole run as "Repository has changed during renovation", so `statusCheckNames` are disabled in `renovate.json5`. Re-enable them if the permission is granted.
   - Without _Dependabot alerts: read_, the dashboard shows "Cannot access vulnerability alerts" (harmless).
