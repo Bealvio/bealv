@@ -65,5 +65,8 @@ jobs:
           RENOVATE_REQUIRE_CONFIG: required
           RENOVATE_GIT_AUTHOR: "update-chan <bots@bealv.io>"
           RENOVATE_BINARY_SOURCE: global
+          # Docker Hub answers 403 to anonymous requests past page 10; Renovate then
+          # loses the release dates and minimumReleaseAge keeps updates pending forever.
+          RENOVATE_DOCKER_MAX_PAGES: "10"
           RENOVATE_ALLOWED_COMMANDS: '["^devenv shell -- \\./scripts/renovate-post-upgrade\\.sh [a-z0-9-]+ \\S+$"]'
           LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
