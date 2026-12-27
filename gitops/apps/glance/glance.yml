@@ -469,10 +469,6 @@ pages:
                 url: https://qbittorrent.bealv.lan
                 icon: di:qbittorrent
                 timeout: 8s
-              - title: FMD2 | Manga downloads
-                url: https://fmd2.bealv.lan
-                icon: mdi:book-arrow-down
-                timeout: 8s
               - title: Komf | Manga details for Komga
                 url: https://komf.bealv.lan
                 icon: mdi:book-information-variant
