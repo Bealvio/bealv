@@ -24,6 +24,19 @@ spec:
         fsGroup: 1000
       terminationGracePeriodSeconds: 10
       automountServiceAccountToken: false
+      initContainers:
+        # One-shot: backs up /config and swaps the plugins before the first start
+        # of Jellyfin 12, then does nothing. See AGENTS.md "Jellyfin 12".
+        - name: upgrade-12
+          image: alpine:3.23
+          command: ["/bin/sh", "/upgrade/upgrade-12.sh"]
+          volumeMounts:
+            - name: config
+              mountPath: /config
+            - name: pre-12-backup
+              mountPath: /backup
+            - name: upgrade-12
+              mountPath: /upgrade
       containers:
         - name: jellyfin
           env:
@@ -35,8 +48,9 @@ spec:
               cpu: 100m
             limits:
               gpu.intel.com/i915: 1
-              memory: 2000Mi
-          image: jellyfin/jellyfin:10.11.11
+              # Room for the 12.0 database migration and its first library scan.
+              memory: 4000Mi
+          image: jellyfin/jellyfin:12.4
           ports:
             - containerPort: 8096
               name: jellyfin
@@ -52,6 +66,8 @@ spec:
               port: jellyfin
             initialDelaySeconds: 10
             periodSeconds: 20
+            # 5 min: don't kill it while it hands over from the migration server.
+            failureThreshold: 15
           lifecycle:
             postStart:
               exec:
@@ -104,6 +120,12 @@ spec:
         - name: transcodes
           persistentVolumeClaim:
             claimName: transcodes
+        - name: pre-12-backup
+          persistentVolumeClaim:
+            claimName: pre-12-backup
+        - name: upgrade-12
+          configMap:
+            name: jellyfin-upgrade-12
         - name: configjson
           configMap:
             name: jellyfin

@@ -9,3 +9,7 @@ resources:
   - cm.yaml
   - custom-css-cm.yaml
   - pvc.yaml
+configMapGenerator:
+  - name: jellyfin-upgrade-12
+    files:
+      - upgrade-12.sh

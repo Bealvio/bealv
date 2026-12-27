@@ -130,6 +130,14 @@ Other details:
 - Not backed up: immich photos (`immich-data`, ~430Gi, too big for the bucket), Nextcloud user files and media (NFS shares), zot, Prometheus.
 - Restore: `velero restore create --from-backup <backup> --include-namespaces <ns>`.
 
+## Jellyfin 12
+
+12.0 migrates the database one way. The `upgrade-12` initContainer (`apps/jellyfin/upgrade-12.sh`) copies `/config` to PVC `pre-12-backup`, removes the 10.11 plugins (settings kept), then installs MSFP Federation and, if SSO was in use, the K0lin fork of the archived 9p4 SSO plugin. If it fails, Jellyfin doesn't start and the data is still in the 10.11 format.
+
+- After the upgrade: run a full library scan (required by 12.0) and reinstall any other plugin from the catalog.
+- Rollback: scale to 0, replace the contents of `/config` with `pre-12/config` from that PVC, and set the image back to 10.11.11 without the initContainer.
+- Once 12 has proved itself, remove the initContainer, the script and the PVC.
+
 ## Suspended Kustomizations
 
 Some Kustomizations get suspended by hand on the live cluster (`flux suspend`); that isn't in git. As of 2026-10-02: `arc`, `prowlarr`, `radarr`, `sonarr`, `spegel`. Resuming applies the current `main`, and with `prune: true` Flux deletes anything in the old inventory that the new build no longer has. Before `flux resume`, diff `kubectl -n flux-system get kustomization <name> -o jsonpath='{.status.inventory.entries[*].id}'` against the object IDs of `kustomize build <path>` (`<ns>_<name>_<group>_<kind>`); resume only if nothing would disappear.

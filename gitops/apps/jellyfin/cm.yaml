@@ -62,6 +62,7 @@ data:
         "logoScreensaver/plugin",
         "sessionPlayer/plugin",
         "chromecastPlayer/plugin",
+        "stillWatching/plugin",
         "syncPlay/plugin"
       ]
     }
