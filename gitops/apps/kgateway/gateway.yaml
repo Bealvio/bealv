@@ -53,7 +53,8 @@ spec:
         limits:
           memory: 4Gi
         requests:
-          memory: 1Gi
+          # Peaks at ~165Mi (7 days)
+          memory: 256Mi
     service:
       type: LoadBalancer
       extraAnnotations:
