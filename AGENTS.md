@@ -132,12 +132,20 @@ Other details:
 
 ### Bealv branding on the apps
 
-Same palette and logo on Jellyfin, Komga and Vaultwarden (`<app>/branding/`, ConfigMap `<app>-branding`; adapted from RPCU/atlas). Change them together with `glance.yml` `theme`. They depend on upstream internals, so look at the UI after an upgrade:
+Same palette and logo on Jellyfin, Komga, Seerr and Vaultwarden (`<app>/branding/`, ConfigMap `<app>-branding`; adapted from RPCU/atlas). Change them together with `glance.yml` `theme`. They depend on upstream internals, so look at the UI after an upgrade:
 
 - Jellyfin: `apply.sh` runs from postStart and patches `index.html`; `bealv.css` recolours the ElegantFin theme loaded by Dashboard > Branding. `bealv.js` starts each browser once on 12's "Legacy" layout, which ElegantFin supports.
 - Komga: `brand.py` (init container) writes patched files placed before the jar on the classpath. The image tag is in two places, and `command` repeats the image's own.
 - Vaultwarden: `bealv.scss.hbs` uses the upstream hook `user.vaultwarden.scss.hbs`; icons are mounted over the web vault's.
-- On an error, Jellyfin and Komga keep their stock look.
+- Seerr: `brand.js` recolours a copy of the compiled CSS before the start.
+- On an error, Jellyfin, Komga and Seerr keep their stock look.
+
+## Seerr
+
+`gitops/apps/seerr`: `seerr.bealv.io`, film and series requests. It replaced Ombi on 2026-12-27 (`ombi.bealv.io` redirects).
+
+- The image is the fork build RPCU uses, for its OIDC login. It has no version tags and lags behind upstream's security fixes: keep oauth2-proxy in front, and move to `ghcr.io/seerr-team/seerr` once seerr-team/seerr#183 is done.
+- `settings.js` writes the Zitadel login into `settings.json` before each start; everything else is set in the UI (SQLite and settings on the PVC `seerr-config`).
 
 ## Backups
 
