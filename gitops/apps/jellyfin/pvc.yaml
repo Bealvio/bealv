@@ -91,3 +91,16 @@ spec:
   resources:
     requests:
       storage: 200Gi
+---
+# Copy of /config made just before the 10.11 -> 12 migration.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: pre-12-backup
+spec:
+  storageClassName: disk-hdd
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 15Gi
