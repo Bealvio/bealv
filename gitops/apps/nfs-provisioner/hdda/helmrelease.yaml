@@ -28,6 +28,9 @@ spec:
       reclaimPolicy: Retain
       server: 10.250.0.2
       volumeName: nfs-subdir-external-provisioner-root
+    # Single copy (Recreate): the lock only cost a write to etcd every 2s.
+    leaderElection:
+      enabled: false
     rbac:
       create: true
     replicaCount: 1
