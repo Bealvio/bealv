@@ -26,7 +26,8 @@ spec:
         - name: qbittorrent
           resources:
             requests:
-              memory: 1800Mi
+              # Peaks at ~1270Mi (7 days), page cache included
+              memory: 1300Mi
               cpu: 250m
             limits:
               memory: 2Gi

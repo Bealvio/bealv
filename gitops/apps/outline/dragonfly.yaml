@@ -6,8 +6,9 @@ spec:
   replicas: 1
   resources:
     requests:
-      cpu: 200m
-      memory: 256Mi
+      # Peaks at ~25Mi (7 days)
+      cpu: 50m
+      memory: 128Mi
     limits:
       cpu: 500m
       memory: 512Mi

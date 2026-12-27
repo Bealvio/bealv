@@ -7,6 +7,12 @@ spec:
   # Single instance on a 2-node cluster: a PDB only blocks node drains
   # (downtime during rollouts is accepted).
   enablePDB: false
+  # No replica to fail over to. The defaults write the lease every 2s and stop
+  # Postgres after 10s without the API server.
+  primaryLease:
+    leaseDurationSeconds: 60
+    renewDeadlineSeconds: 45
+    retryPeriodSeconds: 15
   imageName: ghcr.io/cloudnative-pg/postgresql:16
   enableSuperuserAccess: true
   superuserSecret:

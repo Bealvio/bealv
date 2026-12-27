@@ -9,7 +9,8 @@ spec:
   resources:
     requests:
       cpu: 100m
-      memory: 500Mi
+      # Peaks at ~45Mi (7 days)
+      memory: 128Mi
     limits:
       cpu: 600m
       memory: 750Mi
