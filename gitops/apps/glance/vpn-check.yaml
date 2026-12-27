@@ -1,0 +1,18 @@
+# DNS only: vpn.bealv.io -> the gateway's internal address (Gateway/https in
+# kgateway-system), reachable from home or Tailscale, with the public *.bealv.io
+# certificate. The VPN indicator of glance.yml fetches it; any answer, here the
+# gateway's 404, means connected. Nothing is served or exposed.
+apiVersion: v1
+kind: Service
+metadata:
+  name: vpn-check
+  annotations:
+    external-dns.alpha.kubernetes.io/hostname: vpn.bealv.io
+    external-dns.kubernetes.io/hostname: vpn.bealv.io
+    external-dns.alpha.kubernetes.io/target: 10.250.128.5
+    external-dns.kubernetes.io/target: 10.250.128.5
+spec:
+  clusterIP: None
+  ports:
+    - name: https
+      port: 443

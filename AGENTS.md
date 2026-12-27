@@ -127,6 +127,7 @@ Other details:
 
 - `glance.yml` is the whole config; a change rolls the pods. **Add every new app with a URL**: public ones on the page `Bealv`, `*.lan` ones on `Internal` (with `css-class: bealv-internal`). Titles are `Name | short description`; a script in `document.head` splits them.
 - The page is public, without login: it shows the app list, the download queue and the nodes' load. API keys (`secrets.yaml`) stay server-side.
+- VPN pill: the visitor's browser fetches `vpn.bealv.io` (`vpn-check.yaml`, a public name for the gateway's internal address, with the public certificate) and two `*.lan` UIs; any answer means connected. If the gateway's address changes, update it there.
 - Branding: palette in `theme` (from the GitHub avatar: pink, cyan, yellow, dark violet), images in `assets/`. They are named `*.img` because Flux drops `*.png` from its artifact.
 
 ### Bealv branding on the apps
