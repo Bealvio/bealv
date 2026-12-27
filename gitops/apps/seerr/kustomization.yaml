@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: seerr
+resources:
+  - namespace.yaml
+  - deploy.yaml
+  - service.yaml
+  - httproute.yaml
+  - pvc.yaml
+  - oauth2-proxy
+configMapGenerator:
+  - name: seerr-scripts
+    files:
+      - settings.js
+  # Bealv theme and images (a change restarts the app). PNGs are stored
+  # as *.img: Flux source-controller drops *.png from the artifact.
+  - name: seerr-branding
+    files:
+      - brand.js=branding/brand.js
+      - banner.png=branding/banner.img
+      - icon-192.png=branding/icon-192.img
+      - icon-512.png=branding/icon-512.img
+      - maskable-192.png=branding/maskable-192.img
+      - maskable-512.png=branding/maskable-512.img
+      - touch-icon.png=branding/touch-icon.img
+      - favicon.png=branding/favicon.img

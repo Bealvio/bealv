@@ -1,0 +1,92 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seerr
+  labels:
+    app: seerr
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: seerr
+  template:
+    metadata:
+      labels:
+        app: seerr
+    spec:
+      securityContext:
+        fsGroup: 1000
+      containers:
+        - name: seerr
+          # Same build as RPCU: Seerr plus the OIDC login that upstream has not
+          # merged (seerr-team/seerr#183). It dates from 2026-05-30 and misses the
+          # security fixes of 3.5.2, one of them exploitable without logging in:
+          # keep oauth2-proxy in front. Go back to ghcr.io/seerr-team/seerr once
+          # it supports OIDC.
+          image: zadki3l/seerr:michaelhthomas-oidc-0bfd615@sha256:606f92cf5a7ea0d5b2492643e7a0e846c22bc32a99439e7df7a849fdb355b65d
+          command:
+            - /bin/sh
+            - -c
+            - |
+              set -e
+              node /scripts/settings.js
+              # Cosmetic only
+              node /branding/brand.js /branding /app || true
+              exec npm start
+          ports:
+            - name: seerr
+              containerPort: 5055
+          env:
+            - name: TZ
+              value: Europe/Paris
+            - name: OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: seerr-oidc
+                  key: attribute.client_id
+            - name: OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: seerr-oidc
+                  key: attribute.client_secret
+          resources:
+            requests:
+              cpu: 20m
+              memory: 256Mi
+            limits:
+              memory: 768Mi
+          startupProbe:
+            httpGet:
+              path: /api/v1/status
+              port: seerr
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket:
+              port: seerr
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: seerr
+            periodSeconds: 20
+          volumeMounts:
+            - name: config
+              mountPath: /app/config
+            - name: scripts
+              mountPath: /scripts
+              readOnly: true
+            - name: branding
+              mountPath: /branding
+              readOnly: true
+      volumes:
+        - name: config
+          persistentVolumeClaim:
+            claimName: seerr-config
+        - name: scripts
+          configMap:
+            name: seerr-scripts
+        - name: branding
+          configMap:
+            name: seerr-branding
