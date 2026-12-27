@@ -20,7 +20,7 @@ branding:
 # vpn.bealv.io (vpn-check.yaml) has a public certificate, so it also works on
 # devices that don't trust the Bealv CA; the *.lan ones cover resolvers that drop
 # public names with private addresses. The result goes to
-# <html data-bealv-vpn="checking|on|off|blocked">: it drives the pill under the logo
+# <html data-bealv-vpn="checking|ask|on|off|blocked">: it drives the pill under the logo
 # (#vpn-status) and the badge/dimming of widgets with css-class bealv-internal.
 document:
   head: |
@@ -48,8 +48,8 @@ document:
         color: var(--color-positive); border-color: color-mix(in srgb, var(--color-positive) 45%, transparent); }
       html[data-bealv-vpn="off"] .bealv-internal .widget-header h2::after { content: "VPN required";
         color: var(--color-negative); border-color: color-mix(in srgb, var(--color-negative) 45%, transparent); }
-      html[data-bealv-vpn="blocked"] .vpn-dot { animation: none; }
-      html[data-bealv-vpn="blocked"] .bealv-internal .widget-header h2::after { content: "not checked"; }
+      html:is([data-bealv-vpn="blocked"], [data-bealv-vpn="ask"]) .vpn-dot { animation: none; }
+      html:is([data-bealv-vpn="blocked"], [data-bealv-vpn="ask"]) .bealv-internal .widget-header h2::after { content: "not checked"; }
       .bealv-internal .widget-content { transition: opacity .3s, filter .3s; }
       html[data-bealv-vpn="off"] .bealv-internal .widget-content { opacity: .5; filter: grayscale(.7); }
       html[data-bealv-vpn="off"] .bealv-internal .widget-content:hover { opacity: .85; filter: none; }
@@ -84,6 +84,7 @@ document:
         checking: ["Checking VPN…", "Probing the internal network from your browser"],
         on: ["VPN connected", "Internal services are reachable from this browser"],
         off: ["VPN off", "Internal services are unreachable from this browser: connect Tailscale."],
+        ask: ["Allow local network", "Answer the browser's question about the local network, so this page can check the VPN."],
         blocked: ["Blocked by the browser", "This browser may not reach the local network, so the VPN cannot be checked. Allow 'Local network access' for this site in its settings."]
       };
       var root = document.documentElement;
@@ -92,25 +93,38 @@ document:
         var el = document.getElementById("vpn-status");
         if (el) { el.querySelector(".vpn-label").textContent = labels[state][0]; el.title = labels[state][1]; }
       }
-      function probe(url) {
+      function probe(url, wait) {
         var c = new AbortController();
-        var t = setTimeout(function () { c.abort(); }, 4000);
+        var t = setTimeout(function () { c.abort(); }, wait);
         return fetch(url, { mode: "no-cors", cache: "no-store", signal: c.signal })
           .finally(function () { clearTimeout(t); });
       }
-      function check() {
-        if (!root.dataset.bealvVpn) set("checking");
-        Promise.any(targets.map(probe)).then(function () { set("on"); }, function () {
-          denied().then(function (no) { set(no ? "blocked" : "off"); });
-        });
-      }
-      // Chrome asks before a public page may reach private addresses. Other
-      // browsers don't know these permission names: not denied.
-      function denied() {
+      // Chrome asks before a public page may reach private addresses: "prompt"
+      // until the visitor answers. Browsers that don't know these permission
+      // names have no such prompt.
+      var watched = {};
+      function permission() {
         return Promise.all(["local-network-access", "local-network"].map(function (name) {
           return Promise.resolve().then(function () { return navigator.permissions.query({ name: name }); })
-            .then(function (p) { return p.state === "denied"; }, function () { return false; });
-        })).then(function (r) { return r.includes(true); });
+            .then(function (p) {
+              if (!watched[name]) { watched[name] = p; p.onchange = check; }
+              return p.state;
+            }, function () { return "none"; });
+        })).then(function (r) { return r.includes("denied") ? "denied" : r.includes("prompt") ? "prompt" : "granted"; });
+      }
+      var run = 0;
+      function check() {
+        var id = ++run;
+        function done(state) { if (id === run) set(state); }
+        if (!root.dataset.bealvVpn) set("checking");
+        permission().then(function (p) {
+          if (p === "prompt") done("ask");
+          // leave time to answer the prompt
+          return Promise.any(targets.map(function (u) { return probe(u, p === "prompt" ? 50000 : 4000); }))
+            .then(function () { done("on"); }, function () {
+              return permission().then(function (q) { done({ denied: "blocked", prompt: "ask" }[q] || "off"); });
+            });
+        });
       }
       // the page content arrives after load: label the pill as soon as it exists
       new MutationObserver(function () {
