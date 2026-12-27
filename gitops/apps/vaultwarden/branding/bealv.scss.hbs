@@ -1,0 +1,130 @@
+/* Bealv theme for Vaultwarden: palette of the homepage (../../glance/glance.yml `theme`).
+   Loaded through Vaultwarden's own hook for custom styles (templates/scss/user.vaultwarden.scss.hbs).
+   Only colours and logos: nothing here may hide or reword a security message. */
+:root,
+.theme_light {
+  --color-background-alt: 244 239 246;
+  --color-background-alt2: 176 29 100;
+  --color-background-alt3: 136 24 78;
+  --color-background-alt4: 77 15 45;
+  --color-primary-100: 235 224 238;
+  --color-primary-600: 176 29 100;
+  --color-primary-700: 132 20 74;
+  --color-text-main: 42 32 55;
+  --color-text-muted: 107 91 113;
+  --color-bw-blue: 176 29 100;
+  --color-nav-bg-primary: #88184e;
+  --color-nav-bg-primary-strong: #631038;
+  --color-illustration-logo: 176 29 100;
+  --color-brand-050: #fef0f7;
+  --color-brand-100: #fde0ee;
+  --color-brand-200: #fbbfdc;
+  --color-brand-300: #f58fc0;
+  --color-brand-400: #ea5fa3;
+  --color-brand-500: #d63c87;
+  --color-brand-600: #c22a73;
+  --color-brand-700: #b01d64;
+  --color-brand-700-rgb: 176, 29, 100;
+  --color-brand-800: #88184e;
+  --color-brand-800-rgb: 136, 24, 78;
+  --color-brand-900: #6e133f;
+  --color-brand-950: #4d0f2d;
+  --color-brand-950-rgb: 77, 15, 45;
+}
+.theme_dark {
+  --color-background: 41 31 53;
+  --color-background-alt: 27 20 36;
+  --color-background-alt2: 51 39 66;
+  --color-background-alt3: 54 41 70;
+  --color-background-alt4: 23 17 30;
+  --color-primary-100: 117 25 69;
+  --color-primary-300: 168 31 97;
+  --color-primary-600: 246 80 160;
+  --color-primary-700: 251 172 210;
+  --color-secondary-100: 52 41 66;
+  --color-secondary-300: 85 70 104;
+  --color-text-main: 232 224 235;
+  --color-text-muted: 179 162 185;
+  --color-text-contrast: 23 17 30;
+  --color-illustration-logo: 232 224 235;
+  --color-brand-050: #fef0f7;
+  --color-brand-100: #fee5f1;
+  --color-brand-200: #fbb7d8;
+  --color-brand-300: #f882bb;
+  --color-brand-400: #f650a0;
+  --color-brand-500: #e93089;
+  --color-brand-600: #d71372;
+  --color-brand-700: #b21360;
+  --color-brand-700-rgb: 178, 19, 96;
+  --color-brand-800: #8c164f;
+  --color-brand-800-rgb: 140, 22, 79;
+  --color-brand-900: #741342;
+  --color-brand-950: #540e30;
+  --color-brand-950-rgb: 84, 14, 48;
+  --color-gray-700: #45355a;
+  --color-gray-700-rgb: 69, 53, 90;
+  --color-gray-800: #291f35;
+  --color-gray-800-rgb: 41, 31, 53;
+  --color-gray-900: #1b1424;
+  --color-gray-950: #150f1d;
+  --color-gray-950-rgb: 21, 15, 29;
+}
+
+/* Bealv logo and name on the loading and sign-in pages */
+img.new-logo-themed {
+  display: none !important;
+}
+.tw-fixed:has(> img.new-logo-themed),
+bit-landing-header header > a {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: auto !important;
+  font-size: 22px;
+  font-weight: 600;
+  text-decoration: none !important;
+  color: rgb(var(--color-text-main));
+}
+bit-landing-header header > a > bit-svg {
+  display: none !important;
+}
+.tw-fixed:has(> img.new-logo-themed)::before,
+bit-landing-header header > a::before {
+  content: "";
+  width: 40px;
+  height: 40px;
+  background: url("../images/bealv/logo.png") center / contain no-repeat;
+}
+.tw-fixed:has(> img.new-logo-themed)::after,
+bit-landing-header header > a::after {
+  content: "Bealv";
+}
+
+/* The same in the sidebar of the vault; the small icon is left when it is collapsed */
+bit-nav-logo a:has(> bit-svg) {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  height: 56px !important;
+  font-size: 18px;
+  font-weight: 600;
+  text-decoration: none !important;
+  color: #fff;
+}
+bit-nav-logo a > bit-svg {
+  display: none !important;
+}
+bit-nav-logo a:has(> bit-svg)::before {
+  content: "";
+  flex: none;
+  width: 36px;
+  height: 36px;
+  background: url("../images/bealv/logo.png") center / contain no-repeat;
+}
+bit-nav-logo a:has(> bit-svg)::after {
+  content: "Bealv";
+}
+bit-nav-logo bit-nav-item a:before {
+  background-image: url("../images/bealv/logo.png");
+  background-size: contain;
+}

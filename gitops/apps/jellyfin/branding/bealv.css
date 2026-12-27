@@ -1,0 +1,116 @@
+/* Bealv branding for jellyfin-web: same palette as the homepage (../glance/glance.yml
+   `theme`). It only overrides variables and logos of the ElegantFin theme, which is
+   loaded by Dashboard > Branding > Custom CSS. That CSS is injected after this file,
+   hence the doubled selectors (higher specificity). */
+:root:not([data-theme="light"]) {
+  --bealv-bg: hsl(266 29% 11%);
+  --bealv-primary: hsl(331 90% 64%);
+  --bealv-cyan: hsl(186 72% 60%);
+  --bealv-ink: #3e0b24;
+
+  --darkerGradientPoint: var(--bealv-bg);
+  --darkerGradientPointAlpha: hsl(266 29% 11% / 0.85);
+  --lighterGradientPoint: hsl(266 28% 17%);
+  --lighterGradientPointAlpha: hsl(266 28% 17% / 0.85);
+  --gradientPointAlpha: hsl(266 28% 17% / 0.3);
+  --headerColor: hsl(266 28% 15% / 0.8);
+  --drawerColor: hsl(266 28% 14% / 0.94);
+  --headerColorGradient: linear-gradient(
+    180deg,
+    hsl(266 29% 13% / 0.95) 30%,
+    55%,
+    transparent 90%
+  );
+  --headerColorGradientAlt: linear-gradient(
+    180deg,
+    hsl(266 29% 14%),
+    70%,
+    transparent
+  );
+  --borderColor: hsl(266 17% 32%);
+  --darkerBorderColor: hsl(266 18% 23%);
+  --selectorBackgroundColor: hsl(266 22% 24%);
+  --selectorBackgroundColorAlpha: hsl(266 22% 24% / 0.5);
+  --tableBodyColor: hsl(266 26% 15%);
+
+  --accentColor: var(--bealv-primary);
+  --accentHoverColor: hsl(331 90% 74%);
+  --highlightOutlineColor: var(--bealv-primary);
+  --checkboxCheckedBgColor: hsl(331 84% 48%);
+  --btnSubmitColor: var(--bealv-primary);
+  --btnSubmitBorderColor: hsl(331 90% 74%);
+  --cardHoverBorderColor: var(--bealv-primary);
+  --cardResumeProgressColor: var(--bealv-primary);
+  --osdSeekBarPlayedColor: var(--bealv-primary);
+}
+
+:root[data-theme="light"][data-theme] {
+  --bealv-primary: hsl(331 72% 40%);
+  --bealv-cyan: hsl(188 85% 28%);
+  --bealv-ink: #fff;
+
+  --darkerGradientPoint: hsl(285 24% 95%);
+  --lighterGradientPoint: hsl(285 24% 92%);
+  --accentColor: var(--bealv-primary);
+  --accentHoverColor: hsl(331 72% 50%);
+  --highlightOutlineColor: var(--bealv-primary);
+  --checkboxCheckedBgColor: var(--bealv-primary);
+  --btnSubmitColor: var(--bealv-primary);
+  --btnSubmitBorderColor: var(--bealv-primary);
+  --cardHoverBorderColor: var(--bealv-primary);
+  --cardResumeProgressColor: var(--bealv-primary);
+  --osdSeekBarPlayedColor: var(--bealv-primary);
+}
+
+/* Dark text on pink: the theme's white is hard to read there.
+   Not in the admin dashboard, which does not load ElegantFin. */
+html:root:root
+  :is(
+    .button-submit,
+    .MuiButton-colorPrimary,
+    .btnStartNow,
+    .navMenuOption-selected,
+    .Mui-selected
+  ):not(.dashboardDocument *),
+html:root:root .actionSheetMenuItem:has(.listItemIcon.check) {
+  color: var(--bealv-ink) !important;
+}
+
+/* Logos: header, loading splash */
+html .pageTitleWithDefaultLogo.pageTitleWithDefaultLogo {
+  background-image: url(bealv/banner.png);
+}
+html[data-theme="light"] .pageTitleWithDefaultLogo.pageTitleWithDefaultLogo {
+  background-image: url(bealv/icon.png);
+}
+html .splashLogo.splashLogo {
+  background-image: url(bealv/icon.png);
+}
+html {
+  background-color: #1b1424;
+}
+/* The Modern layout (12) shows the logo as an image */
+.MuiAppBar-root img[src*="icon-transparent"] {
+  content: url(bealv/icon.png);
+}
+
+/* Login: dark card, logo above the "Sign in" title when there is room for it */
+html #loginPage#loginPage .padded-left.padded-right.padded-bottom-page {
+  background: var(--headerColor);
+}
+@media (min-height: 44em) {
+  /* The card is centered and grows with the sign-in buttons (Zitadel, 2FA, passkey):
+     reserve the logo's room so it is never pushed off the top */
+  html #loginPage#loginPage {
+    padding-top: 7.5em !important;
+  }
+  html #loginPage .padded-left.padded-right.padded-bottom-page::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 4.6em);
+    height: 5.5em;
+    background: url(bealv/icon.png) center / contain no-repeat;
+  }
+}

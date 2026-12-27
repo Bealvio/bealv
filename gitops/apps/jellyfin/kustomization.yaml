@@ -13,3 +13,14 @@ configMapGenerator:
   - name: jellyfin-upgrade-12
     files:
       - upgrade-12.sh
+  # Bealv theme and images (a change restarts the app). PNGs are stored
+  # as *.img: Flux source-controller drops *.png from the artifact.
+  - name: jellyfin-branding
+    files:
+      - apply.sh=branding/apply.sh
+      - bealv.css=branding/bealv.css
+      - bealv.js=branding/bealv.js
+      - icon.png=branding/icon.img
+      - banner.png=branding/banner.img
+      - touch-icon.png=branding/touch-icon.img
+      - favicon.png=branding/favicon.img

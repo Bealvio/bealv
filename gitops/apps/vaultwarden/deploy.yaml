@@ -23,6 +23,9 @@ spec:
             - name: web
               containerPort: 80
           env:
+            # Only holds our style override; the other templates are built in.
+            - name: TEMPLATES_FOLDER
+              value: /templates
             - name: DOMAIN
               value: "https://pass.bealv.io"
             - name: ADMIN_TOKEN
@@ -126,7 +129,30 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+            - name: branding
+              mountPath: /templates/scss/user.vaultwarden.scss.hbs
+              subPath: user.vaultwarden.scss.hbs
+            - name: branding
+              mountPath: /web-vault/images/bealv
+            - name: branding
+              mountPath: /web-vault/images/favicon-16x16.png
+              subPath: favicon.png
+            - name: branding
+              mountPath: /web-vault/images/favicon-32x32.png
+              subPath: favicon.png
+            - name: branding
+              mountPath: /web-vault/images/apple-touch-icon.png
+              subPath: touch-icon.png
+            - name: branding
+              mountPath: /web-vault/images/icons/android-chrome-192x192.png
+              subPath: logo.png
+            - name: branding
+              mountPath: /web-vault/images/icons/android-chrome-512x512.png
+              subPath: icon-512.png
       volumes:
+        - name: branding
+          configMap:
+            name: vaultwarden-branding
         - name: data
           persistentVolumeClaim:
             claimName: data
