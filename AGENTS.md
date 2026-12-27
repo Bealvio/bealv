@@ -155,6 +155,7 @@ Same palette and logo on Jellyfin, Komga, Seerr and Vaultwarden (`<app>/branding
 - `app-data` (02:00 UTC): app volumes of the listed namespaces. Add a namespace there when you add a stateful app. The hdda/hddb NFS media shares are skipped by the `velero-volume-policies` ConfigMap; a PVC with an empty StorageClass would NOT be skipped.
 - `databases` (02:30 UTC): every CloudNativePG cluster. A pre-hook writes `pg_dumpall` to `/var/lib/postgresql/data/velero-pg_dumpall.sql` before the copy; restore from that dump with `psql -f`, not from the copied PGDATA. Add new CNPG namespaces here.
 - Not backed up: immich photos (`immich-data`, ~430Gi, too big for the bucket), Nextcloud user files and media (NFS shares), zot, Prometheus.
+- ⚠️ Shared NFS folders (media, `saved_movies`, Nextcloud files): several PVCs point at the same folder, and with reclaim policy `Delete` the provisioner renames that folder when any one of them is deleted. Their PVs were switched to `Retain` by hand on 2026-12-27. New `hdda`/`hddb` PVCs still get `Delete`: run `kubectl patch pv <name> -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'` on theirs, and check it before removing an app.
 - Restore: `velero restore create --from-backup <backup> --include-namespaces <ns>`.
 
 ## Jellyfin 12
