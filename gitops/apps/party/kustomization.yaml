@@ -1,0 +1,8 @@
+# In Jellyfin's namespace: both read the Secret `party-bridge`
+# (../jellyfin/party-key.yaml).
+namespace: jellyfin
+resources:
+  - pvc.yaml
+  - deploy.yaml
+  - service.yaml
+  - httproute.yaml

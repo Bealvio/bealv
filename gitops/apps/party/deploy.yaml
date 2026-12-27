@@ -1,0 +1,88 @@
+# Watch or listen together (github.com/RPCU/party), image built by RPCU.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: party
+  labels:
+    app: party
+spec:
+  # The parties live in memory and one file: never more than one.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: party
+  template:
+    metadata:
+      labels:
+        app: party
+    spec:
+      automountServiceAccountToken: false
+      # A Service named `party` would set PARTY_PORT and the like.
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: party
+          # Same commit as `party-bridge` in ../jellyfin/deploy.yaml.
+          image: zot.rpcu.io/public/party:251b7fcf
+          env:
+            - name: PARTY_PUBLIC_URL
+              value: https://party.bealv.io
+            - name: PARTY_OIDC_ISSUER
+              value: https://zitadel.bealv.io
+            - name: PARTY_OIDC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: party-oidc
+                  key: attribute.client_id
+            - name: PARTY_OIDC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: party-oidc
+                  key: attribute.client_secret
+            - name: PARTY_JELLYFIN_URL
+              value: http://jellyfin:8096
+            - name: PARTY_JELLYFIN_PUBLIC_URL
+              value: https://jellyfin.bealv.io
+            - name: PARTY_JELLYFIN_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: party-bridge
+                  key: key
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 5m
+              memory: 24Mi
+            limits:
+              memory: 128Mi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: party-data

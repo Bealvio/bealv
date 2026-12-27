@@ -166,6 +166,11 @@
       versioning: "regex:^(?<major>\\d+)\\.(?<minor>\\d+)(?:\\.(?<patch>\\d+))?$",
     },
     {
+      description: "RPCU Party: tags are commits, and the plugin must match Jellyfin's version. Bump both by hand",
+      matchPackageNames: ["zot.rpcu.io/**"],
+      enabled: false,
+    },
+    {
       description: "Our own images: no release age wait",
       matchPackageNames: ["zot.bealv.io/**"],
       minimumReleaseAge: null,

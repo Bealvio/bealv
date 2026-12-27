@@ -9,6 +9,7 @@ resources:
   - cm.yaml
   - custom-css-cm.yaml
   - pvc.yaml
+  - party-key.yaml
 configMapGenerator:
   - name: jellyfin-upgrade-12
     files:

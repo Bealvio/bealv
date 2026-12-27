@@ -37,9 +37,30 @@ spec:
               mountPath: /backup
             - name: upgrade-12
               mountPath: /upgrade
+        # RPCU Party's plugin (../party). Built for one Jellyfin version: an
+        # upgrade of the image below needs a build for that version.
+        - name: party-bridge
+          image: zot.rpcu.io/public/party-bridge:251b7fcf
+          command:
+            - sh
+            - -c
+            - |
+              d="/config/plugins/RPCU Party Bridge_1.0.0.0"
+              mkdir -p "$d" && cp /plugin/PartyBridge.dll "$d/"
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+          volumeMounts:
+            - name: config
+              mountPath: /config
       containers:
         - name: jellyfin
           env:
+            - name: PARTY_BRIDGE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: party-bridge
+                  key: key
             - name: MALLOC_TRIM_THRESHOLD_
               value: "100000"
           resources:
