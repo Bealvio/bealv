@@ -22,6 +22,9 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: tls-qvcoaching
+        # Same as the kgateway "https" Gateway
+        options:
+          kgateway.dev/ecdh-curves: "X25519MLKEM768,X25519,P-256"
   parentRef:
     group: gateway.networking.k8s.io
     kind: Gateway

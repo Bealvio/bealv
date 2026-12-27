@@ -36,6 +36,10 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: bealvio-wildcard-tls
+        options:
+          # Post-quantum key exchange first; older clients use the same curves as
+          # before.
+          kgateway.dev/ecdh-curves: "X25519MLKEM768,X25519,P-256"
 ---
 apiVersion: gateway.kgateway.dev/v1alpha1
 kind: GatewayParameters
