@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: cloudflared
-          image: cloudflare/cloudflared:2026.9.3
+          image: cloudflare/cloudflared:2026.12.2
           args:
             - tunnel
             # Points cloudflared to the config file, which configures what
@@ -23,6 +23,13 @@ spec:
             - --config
             - /etc/cloudflared/config/config.yaml
             - run
+          # Without it a rollout replaces both working tunnels even when the new
+          # version cannot connect.
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 2000
+            periodSeconds: 5
           livenessProbe:
             httpGet:
               # Cloudflared has a /ready endpoint which returns 200 if and only if
