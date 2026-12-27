@@ -58,7 +58,7 @@ spec:
               mountPath: /cache
       containers:
         - name: prestashop
-          image: prestashop/prestashop:9.1.5
+          image: prestashop/prestashop:9.2.2
           imagePullPolicy: Always
           ports:
             - containerPort: 80
