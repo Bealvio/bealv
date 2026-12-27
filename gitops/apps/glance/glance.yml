@@ -16,9 +16,11 @@ branding:
 
 # VPN indicator: widget HTML is inserted with innerHTML (scripts there never run),
 # so the probe and its styles live in the document head. The visitor's browser
-# fetches internal UIs (no-cors): any answer = on the Bealv network with the Bealv
-# CA trusted; DNS/TLS/timeout errors = unreachable. The result goes to
-# <html data-bealv-vpn="checking|on|off">: it drives the pill under the logo
+# fetches internal addresses (no-cors): any answer = on the Bealv network.
+# vpn.bealv.io (vpn-check.yaml) has a public certificate, so it also works on
+# devices that don't trust the Bealv CA; the *.lan ones cover resolvers that drop
+# public names with private addresses. The result goes to
+# <html data-bealv-vpn="checking|on|off|blocked">: it drives the pill under the logo
 # (#vpn-status) and the badge/dimming of widgets with css-class bealv-internal.
 document:
   head: |
@@ -46,6 +48,8 @@ document:
         color: var(--color-positive); border-color: color-mix(in srgb, var(--color-positive) 45%, transparent); }
       html[data-bealv-vpn="off"] .bealv-internal .widget-header h2::after { content: "VPN required";
         color: var(--color-negative); border-color: color-mix(in srgb, var(--color-negative) 45%, transparent); }
+      html[data-bealv-vpn="blocked"] .vpn-dot { animation: none; }
+      html[data-bealv-vpn="blocked"] .bealv-internal .widget-header h2::after { content: "not checked"; }
       .bealv-internal .widget-content { transition: opacity .3s, filter .3s; }
       html[data-bealv-vpn="off"] .bealv-internal .widget-content { opacity: .5; filter: grayscale(.7); }
       html[data-bealv-vpn="off"] .bealv-internal .widget-content:hover { opacity: .85; filter: none; }
@@ -75,11 +79,12 @@ document:
     </style>
     <script>
     (function () {
-      var targets = ["https://grafana.bealv.lan/", "https://vault.bealv-mgmt.lan/"];
+      var targets = ["https://vpn.bealv.io/", "https://grafana.bealv.lan/", "https://vault.bealv-mgmt.lan/"];
       var labels = {
         checking: ["Checking VPN…", "Probing the internal network from your browser"],
         on: ["VPN connected", "Internal services are reachable from this browser"],
-        off: ["VPN off", "Internal services are unreachable: connect Tailscale, and make sure this device trusts the Bealv CA. Chrome may also ask to allow local network access."]
+        off: ["VPN off", "Internal services are unreachable from this browser: connect Tailscale."],
+        blocked: ["Blocked by the browser", "This browser may not reach the local network, so the VPN cannot be checked. Allow 'Local network access' for this site in its settings."]
       };
       var root = document.documentElement;
       function set(state) {
@@ -95,7 +100,17 @@ document:
       }
       function check() {
         if (!root.dataset.bealvVpn) set("checking");
-        Promise.any(targets.map(probe)).then(function () { set("on"); }, function () { set("off"); });
+        Promise.any(targets.map(probe)).then(function () { set("on"); }, function () {
+          denied().then(function (no) { set(no ? "blocked" : "off"); });
+        });
+      }
+      // Chrome asks before a public page may reach private addresses. Other
+      // browsers don't know these permission names: not denied.
+      function denied() {
+        return Promise.all(["local-network-access", "local-network"].map(function (name) {
+          return Promise.resolve().then(function () { return navigator.permissions.query({ name: name }); })
+            .then(function (p) { return p.state === "denied"; }, function () { return false; });
+        })).then(function (r) { return r.includes(true); });
       }
       // the page content arrives after load: label the pill as soon as it exists
       new MutationObserver(function () {
