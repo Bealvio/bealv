@@ -1,0 +1,517 @@
+# Homepage of Bealv (home.bealv.io), modelled on RPCU's (RPCU/atlas).
+# Every new app with a URL MUST be added here: public ones on the page "Bealv",
+# *.lan ones on "Internal".
+server:
+  port: 8080
+  assets-path: /app/assets
+
+branding:
+  app-name: Bealv
+  logo-url: /assets/logo.png
+  favicon-url: /assets/favicon.png
+  app-icon-url: /assets/app-icon.png
+  app-background-color: "#17111f"
+  custom-footer: |
+    <p>Bealv · <a class="color-primary" href="https://github.com/Bealvio" target="_blank" rel="noopener noreferrer">github.com/Bealvio</a></p>
+
+# VPN indicator: widget HTML is inserted with innerHTML (scripts there never run),
+# so the probe and its styles live in the document head. The visitor's browser
+# fetches internal UIs (no-cors): any answer = on the Bealv network with the Bealv
+# CA trusted; DNS/TLS/timeout errors = unreachable. The result goes to
+# <html data-bealv-vpn="checking|on|off">: it drives the pill under the logo
+# (#vpn-status) and the badge/dimming of widgets with css-class bealv-internal.
+document:
+  head: |
+    <style>
+      .vpn-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px;
+        padding: 5px 12px 5px 10px; border-radius: 999px; font-size: 1.2rem; cursor: help;
+        border: 1px solid var(--color-widget-content-border);
+        background: var(--color-widget-background); color: var(--color-text-base);
+        transition: border-color .3s, background .3s, color .3s; }
+      .vpn-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--color-text-subdue);
+        animation: vpn-pulse 1.2s ease-in-out infinite; }
+      html[data-bealv-vpn="on"] .vpn-pill { color: var(--color-positive);
+        border-color: color-mix(in srgb, var(--color-positive) 45%, transparent);
+        background: color-mix(in srgb, var(--color-positive) 12%, var(--color-widget-background)); }
+      html[data-bealv-vpn="on"] .vpn-dot { background: var(--color-positive); animation: none;
+        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-positive) 25%, transparent); }
+      html[data-bealv-vpn="off"] .vpn-pill { color: var(--color-text-base);
+        border-color: color-mix(in srgb, var(--color-negative) 40%, transparent); }
+      html[data-bealv-vpn="off"] .vpn-dot { background: var(--color-negative); animation: none; }
+      @keyframes vpn-pulse { 50% { opacity: .3; } }
+      .bealv-internal .widget-header h2::after { margin-left: 10px; padding: 1px 8px; border-radius: 999px;
+        font-size: .85em; letter-spacing: 0; text-transform: none; content: "checking…";
+        color: var(--color-text-subdue); border: 1px solid var(--color-widget-content-border); }
+      html[data-bealv-vpn="on"] .bealv-internal .widget-header h2::after { content: "reachable";
+        color: var(--color-positive); border-color: color-mix(in srgb, var(--color-positive) 45%, transparent); }
+      html[data-bealv-vpn="off"] .bealv-internal .widget-header h2::after { content: "VPN required";
+        color: var(--color-negative); border-color: color-mix(in srgb, var(--color-negative) 45%, transparent); }
+      .bealv-internal .widget-content { transition: opacity .3s, filter .3s; }
+      html[data-bealv-vpn="off"] .bealv-internal .widget-content { opacity: .5; filter: grayscale(.7); }
+      html[data-bealv-vpn="off"] .bealv-internal .widget-content:hover { opacity: .85; filter: none; }
+      /* "New here?" box (Bealv tab, top): open on the first visit, then as the visitor left it */
+      .welcome { border-radius: var(--border-radius); border: 1px solid var(--color-widget-content-border);
+        background: var(--color-widget-background); color: var(--color-text-base); }
+      .welcome summary { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 12px 18px; cursor: pointer; list-style: none; border-radius: var(--border-radius); }
+      .welcome summary::-webkit-details-marker { display: none; }
+      .welcome summary:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+      .welcome-title { font-weight: 700; color: var(--color-primary); }
+      .welcome summary::after { content: "Show"; font-size: 1.2rem; color: var(--color-text-subdue); }
+      .welcome[open] summary::after { content: "Hide"; }
+      .welcome summary:hover::after { color: var(--color-text-highlight); }
+      .welcome-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px 28px;
+        padding: 2px 18px 18px; }
+      .welcome-steps b { display: block; margin-bottom: 4px; color: var(--color-text-highlight); }
+      .welcome-steps p { line-height: 1.5; }
+      .welcome-steps a { color: var(--color-primary); }
+      .welcome-steps a:hover, .welcome-steps a:focus-visible { text-decoration: underline; }
+      /* Status lists: "Name | description" titles, split by the script below */
+      .site-desc { display: block; margin: 1px 0 2px; line-height: 1.35; color: var(--color-text-base); }
+      .monitor-site { align-items: flex-start; }
+      .monitor-site-icon { top: .2rem; }
+      .monitor-site-status-icon { margin-top: .2rem; }
+      @media (prefers-reduced-motion: reduce) { .vpn-dot { animation: none; } }
+    </style>
+    <script>
+    (function () {
+      var targets = ["https://grafana.bealv.lan/", "https://vault.bealv-mgmt.lan/"];
+      var labels = {
+        checking: ["Checking VPN…", "Probing the internal network from your browser"],
+        on: ["VPN connected", "Internal services are reachable from this browser"],
+        off: ["VPN off", "Internal services are unreachable: connect Tailscale, and make sure this device trusts the Bealv CA. Chrome may also ask to allow local network access."]
+      };
+      var root = document.documentElement;
+      function set(state) {
+        root.dataset.bealvVpn = state;
+        var el = document.getElementById("vpn-status");
+        if (el) { el.querySelector(".vpn-label").textContent = labels[state][0]; el.title = labels[state][1]; }
+      }
+      function probe(url) {
+        var c = new AbortController();
+        var t = setTimeout(function () { c.abort(); }, 4000);
+        return fetch(url, { mode: "no-cors", cache: "no-store", signal: c.signal })
+          .finally(function () { clearTimeout(t); });
+      }
+      function check() {
+        if (!root.dataset.bealvVpn) set("checking");
+        Promise.any(targets.map(probe)).then(function () { set("on"); }, function () { set("off"); });
+      }
+      // the page content arrives after load: label the pill as soon as it exists
+      new MutationObserver(function () {
+        var el = document.getElementById("vpn-status");
+        if (el && !el.dataset.ready) { el.dataset.ready = "1"; set(root.dataset.bealvVpn || "checking"); }
+      }).observe(root, { childList: true, subtree: true });
+      check();
+      setInterval(check, 60000);
+    })();
+    </script>
+    <script>
+    // The monitor widget has no description field: titles are written
+    // "Name | description" and split here, before they are painted. The status
+    // is put in plain words; the code or error stays in the tooltip.
+    (function () {
+      var words = { "OK": "Online", "ERROR": "Down", "Timed Out": "Not answering" };
+      function dress() {
+        document.querySelectorAll(".monitor-site a:not([data-split])").forEach(function (a) {
+          a.dataset.split = "1";
+          var parts = a.textContent.split(" | ");
+          if (parts.length > 1) {
+            a.textContent = parts.shift();
+            var d = document.createElement("span");
+            d.className = "site-desc size-h5";
+            d.textContent = parts.join(" | ");
+            a.after(d);
+          }
+          var li = a.parentElement.querySelector("ul > li");
+          if (li) li.textContent = words[li.textContent.trim()] || li.textContent;
+        });
+      }
+      new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+    </script>
+    <script>
+    // "New here?" box: remembers in the browser whether it was closed.
+    (function () {
+      var key = "bealv-welcome";
+      function read() { try { return localStorage.getItem(key); } catch (e) { return null; } }
+      new MutationObserver(function () {
+        var box = document.querySelector(".welcome:not([data-ready])");
+        if (!box) return;
+        box.dataset.ready = "1";
+        box.open = read() !== "closed";
+        box.addEventListener("toggle", function () {
+          try { localStorage.setItem(key, box.open ? "open" : "closed"); } catch (e) {}
+        });
+      }).observe(document.documentElement, { childList: true, subtree: true });
+    })();
+    </script>
+
+# Colours from the Bealv logo: hot pink hair, cyan disc, yellow mask, dark jacket.
+# The same palette is used by the <app>/branding/ folders: change them together.
+theme:
+  background-color: 266 29 9
+  primary-color: 331 90 65
+  positive-color: 186 72 52
+  negative-color: 14 90 62
+  contrast-multiplier: 1.3
+  presets:
+    bealv-light:
+      light: true
+      background-color: 300 25 96
+      primary-color: 331 78 42
+      positive-color: 188 85 28
+      negative-color: 12 80 42
+      contrast-multiplier: 1.3
+    bealv-cyan:
+      background-color: 215 32 10
+      primary-color: 190 78 58
+      positive-color: 160 60 48
+      negative-color: 14 90 62
+      contrast-multiplier: 1.3
+    bealv-yellow:
+      background-color: 266 20 9
+      primary-color: 49 96 58
+      positive-color: 186 72 52
+      negative-color: 14 90 62
+      contrast-multiplier: 1.3
+
+pages:
+  - name: Bealv
+    width: slim
+    center-vertically: true
+    head-widgets:
+      - type: html
+        hide-header: true
+        source: |
+          <details class="welcome">
+            <summary><span class="welcome-title size-h3">New here?</span></summary>
+            <div class="welcome-steps size-h5">
+              <div>
+                <b>1. Sign in</b>
+                <p>One Bealv account opens most apps below. If an app offers a choice, pick Zitadel or single sign-on.</p>
+              </div>
+              <div>
+                <b>2. Start watching</b>
+                <p>Open <a href="https://jellyfin.bealv.io" target="_blank" rel="noreferrer">Jellyfin</a>. Something missing? Request it on <a href="https://ombi.bealv.io" target="_blank" rel="noreferrer">Ombi</a>. On a TV, choose Quick Connect and enter its code in Jellyfin on your phone.</p>
+              </div>
+              <div>
+                <b>3. Something not working?</b>
+                <p>A red mark below means the app is down for everyone. The Internal tab only opens from the Bealv network.</p>
+              </div>
+            </div>
+          </details>
+    columns:
+      - size: small
+        widgets:
+          - type: html
+            hide-header: true
+            source: |
+              <div style="text-align:center; margin-bottom:24px">
+                <img src="/assets/logo.png" alt="Bealv" width="132" height="132" style="margin:0 auto">
+                <div class="size-h2 color-highlight" style="margin-top:12px">Bealv</div>
+                <div class="size-h5">Self-hosted, at home</div>
+                <div id="vpn-status" class="vpn-pill"><span class="vpn-dot"></span><span class="vpn-label">Checking VPN…</span></div>
+              </div>
+          - type: clock
+            hour-format: 24h
+            timezones:
+              - timezone: Europe/Paris
+                label: Bordeaux
+          - type: weather
+            location: Bordeaux, France
+            units: metric
+            hour-format: 24h
+      - size: full
+        widgets:
+          - type: search
+            search-engine: google
+          - type: monitor
+            title: Apps
+            cache: 1m
+            sites:
+              - title: Jellyfin | Watch films, series and anime
+                url: https://jellyfin.bealv.io
+                check-url: https://jellyfin.bealv.io/health
+                icon: di:jellyfin
+                timeout: 8s
+              - title: Ombi | Request films and series
+                url: https://ombi.bealv.io
+                icon: di:ombi
+                timeout: 8s
+              - title: Komga | Read comics, manga and books
+                url: https://komga.bealv.io
+                icon: di:komga
+                timeout: 8s
+              - title: Immich | Your photos, backed up and sorted
+                url: https://immich.bealv.io
+                icon: di:immich
+                timeout: 8s
+              - title: Nimbus | Files, calendar and contacts (Nextcloud)
+                url: https://nimbus.bealv.io
+                check-url: https://nimbus.bealv.io/status.php
+                icon: di:nextcloud
+                timeout: 8s
+              - title: Vaultwarden | Your passwords, on all devices
+                url: https://pass.bealv.io
+                check-url: https://pass.bealv.io/alive
+                icon: auto-invert di:vaultwarden
+                timeout: 8s
+              - title: Memos | Quick notes
+                url: https://memos.bealv.io
+                icon: auto-invert di:memos
+                timeout: 8s
+              - title: Outline | Shared documentation
+                url: https://doc.bealv.io
+                icon: di:outline
+                timeout: 8s
+              - title: Trek | Plan trips together
+                url: https://trek.bealv.io
+                icon: mdi:map-marker-path
+                timeout: 8s
+              - title: Money | Shared expenses
+                url: https://money.bealv.io
+                icon: mdi:cash-multiple
+                timeout: 8s
+              - title: Budget | Plan and follow your budget (Actual)
+                url: https://budget.bealv.io
+                icon: di:actual-budget
+                timeout: 8s
+              - title: Chihiro | Kubernetes clusters
+                url: https://chihiro.bealv.io
+                icon: mdi:kubernetes
+                timeout: 8s
+                alt-status-codes: [401]
+              - title: zot registry | Container images we publish
+                url: https://zot.bealv.io
+                check-url: https://zot.bealv.io/v2/_catalog?n=1
+                icon: mdi:docker
+                timeout: 8s
+                alt-status-codes: [401]
+              - title: Zitadel | Your Bealv account
+                url: https://zitadel.bealv.io
+                check-url: https://zitadel.bealv.io/debug/healthz
+                icon: di:zitadel
+                timeout: 8s
+
+          # Live Sonarr/Radarr queues: only items whose download client state is
+          # "downloading", one line per download (season packs grouped).
+          # Keys: secrets.yaml (Vault).
+          - type: custom-api
+            title: Downloading
+            title-url: https://ombi.bealv.io
+            cache: 1m
+            url: http://sonarr.sonarr:8989/api/v3/queue
+            headers:
+              X-Api-Key: ${SONARR_API_KEY}
+            parameters:
+              pageSize: "500"
+              includeSeries: "true"
+              includeEpisode: "true"
+            subrequests:
+              radarr:
+                url: http://radarr.radarr:7878/api/v3/queue
+                headers:
+                  X-Api-Key: ${RADARR_API_KEY}
+                parameters:
+                  pageSize: "500"
+                  includeMovie: "true"
+            template: |
+              {{ $tv := .JSON.Array "records" }}
+              {{ $movies := (.Subrequest "radarr").JSON.Array "records" }}
+              {{ $n := 0 }}
+              {{ range $movies }}{{ if and (eq (.String "status") "downloading") (eq (.String "trackedDownloadState") "downloading") }}{{ $n = add $n 1 }}{{ end }}{{ end }}
+              {{ range unique "downloadId" $tv }}{{ if and (eq (.String "status") "downloading") (eq (.String "trackedDownloadState") "downloading") }}{{ $n = add $n 1 }}{{ end }}{{ end }}
+              {{ if eq $n 0 }}
+                <p class="color-subdue">Nothing is downloading right now.</p>
+              {{ else }}
+                <ul class="list list-gap-10 collapsible-container" data-collapse-after="6">
+                {{ range sortByString "estimatedCompletionTime" "asc" $movies }}
+                {{ if and (eq (.String "status") "downloading") (eq (.String "trackedDownloadState") "downloading") }}
+                  {{ $tmdb := .Int "movie.tmdbId" }}
+                  {{ $size := .Float "size" }}{{ $pct := 0 }}
+                  {{ if gt $size 0.0 }}{{ $pct = toInt (mul 100 (div (sub $size (.Float "sizeleft")) $size)) }}{{ end }}
+                  {{ $tl := .String "timeleft" }}{{ $d := findSubmatch `^(\d+)\.` $tl }}{{ $h := trimPrefix "0" (findSubmatch `(\d+):\d+:\d+$` $tl) }}{{ $m := trimPrefix "0" (findSubmatch `:(\d+):\d+$` $tl) }}
+                  <li>
+                    <div class="flex justify-between items-center gap-10">
+                      <div class="min-width-0">
+                        <a class="size-h4 color-highlight block text-truncate" href="https://www.themoviedb.org/movie/{{ $tmdb }}" target="_blank" rel="noreferrer">{{ .String "movie.title" }}{{ if .Int "movie.year" }} <span class="color-subdue">({{ .Int "movie.year" }})</span>{{ end }}</a>
+                        <div class="size-h6 color-subdue text-truncate">Movie</div>
+                      </div>
+                      <div class="shrink-0 text-right">
+                        <div class="size-h5 color-highlight">{{ $pct }}%</div>
+                        <div class="size-h6 color-subdue">{{ if eq $tl "" }}no ETA{{ else if $d }}{{ $d }}d {{ $h }}h{{ else if ne $h "0" }}{{ $h }}h {{ $m }}m{{ else if ne $m "0" }}{{ $m }} min{{ else }}&lt; 1 min{{ end }}</div>
+                      </div>
+                    </div>
+                    <div style="height:4px; margin-top:6px; border-radius:2px; overflow:hidden; background:var(--color-separator)"><div style="height:100%; width:{{ $pct }}%; background:var(--color-primary)"></div></div>
+                  </li>
+                {{ end }}
+                {{ end }}
+                {{ range sortByString "estimatedCompletionTime" "asc" (unique "downloadId" $tv) }}
+                {{ if and (eq (.String "status") "downloading") (eq (.String "trackedDownloadState") "downloading") }}
+                  {{ $id := .String "downloadId" }}{{ $eps := 0 }}
+                  {{ range $tv }}{{ if eq (.String "downloadId") $id }}{{ $eps = add $eps 1 }}{{ end }}{{ end }}
+                  {{ $season := .Int "seasonNumber" }}
+                  {{ $tmdb := .Int "series.tmdbId" }}
+                  {{ $size := .Float "size" }}{{ $pct := 0 }}
+                  {{ if gt $size 0.0 }}{{ $pct = toInt (mul 100 (div (sub $size (.Float "sizeleft")) $size)) }}{{ end }}
+                  {{ $tl := .String "timeleft" }}{{ $d := findSubmatch `^(\d+)\.` $tl }}{{ $h := trimPrefix "0" (findSubmatch `(\d+):\d+:\d+$` $tl) }}{{ $m := trimPrefix "0" (findSubmatch `:(\d+):\d+$` $tl) }}
+                  <li>
+                    <div class="flex justify-between items-center gap-10">
+                      <div class="min-width-0">
+                        <a class="size-h4 color-highlight block text-truncate" href="https://www.themoviedb.org/tv/{{ $tmdb }}" target="_blank" rel="noreferrer">{{ .String "series.title" }}{{ if .Int "series.year" }} <span class="color-subdue">({{ .Int "series.year" }})</span>{{ end }}</a>
+                        <div class="size-h6 color-subdue text-truncate">Series · {{ if gt $eps 1 }}Season {{ $season }} ({{ $eps }} episodes){{ else }}{{ printf "S%02dE%02d" $season (.Int "episode.episodeNumber") }}{{ end }}</div>
+                      </div>
+                      <div class="shrink-0 text-right">
+                        <div class="size-h5 color-highlight">{{ $pct }}%</div>
+                        <div class="size-h6 color-subdue">{{ if eq $tl "" }}no ETA{{ else if $d }}{{ $d }}d {{ $h }}h{{ else if ne $h "0" }}{{ $h }}h {{ $m }}m{{ else if ne $m "0" }}{{ $m }} min{{ else }}&lt; 1 min{{ end }}</div>
+                      </div>
+                    </div>
+                    <div style="height:4px; margin-top:6px; border-radius:2px; overflow:hidden; background:var(--color-separator)"><div style="height:100%; width:{{ $pct }}%; background:var(--color-primary)"></div></div>
+                  </li>
+                {{ end }}
+                {{ end }}
+                </ul>
+              {{ end }}
+
+  # Only reachable from the Bealv network. New internal UIs go here, with
+  # css-class bealv-internal (VPN badge + dimming when unreachable).
+  - name: Internal
+    width: slim
+    columns:
+      - size: full
+        widgets:
+          - type: html
+            hide-header: true
+            source: |
+              <div style="text-align:center; margin-bottom:12px">
+                <div id="vpn-status" class="vpn-pill" style="margin-top:0"><span class="vpn-dot"></span><span class="vpn-label">Checking VPN…</span></div>
+                <div class="size-h6 color-subdue" style="margin-top:8px">These links only open from the Bealv network (home or Tailscale).</div>
+              </div>
+          - type: monitor
+            title: Infrastructure
+            css-class: bealv-internal
+            cache: 1m
+            sites:
+              - title: Proxmox | Virtual machines
+                url: https://proxmox.bealv.lan:8006
+                icon: di:proxmox
+                timeout: 8s
+                allow-insecure: true # own certificate
+              - title: OPNsense | Firewall and network
+                url: https://opnsense.bealv.lan:8443
+                icon: di:opnsense
+                timeout: 8s
+                allow-insecure: true # own certificate
+              - title: Grafana | Metrics, logs and alerts
+                url: https://grafana.bealv.lan
+                icon: di:grafana
+                timeout: 8s
+              - title: Vault | Secrets used by the infrastructure
+                url: https://vault.bealv-mgmt.lan
+                icon: auto-invert di:hashicorp-vault
+                timeout: 8s
+              - title: Kamaji | Control planes of the clusters
+                url: https://kamaji.bealv-mgmt.lan/ui
+                icon: mdi:kubernetes
+                timeout: 8s
+              - title: Velero | Backups of the apps
+                url: https://velero.bealv.lan
+                icon: di:velero
+                timeout: 8s
+              - title: Velero (mgmt) | Backups of the management cluster
+                url: https://velero.bealv-mgmt.lan
+                icon: di:velero
+                timeout: 8s
+              - title: MinIO | Backups of the management cluster
+                url: https://minio.bealv-mgmt.lan
+                icon: auto-invert di:minio
+                timeout: 8s
+              - title: MinIO (clusters) | Backups of the apps, metrics
+                url: https://minio-clusters.bealv-mgmt.lan
+                icon: auto-invert di:minio
+                timeout: 8s
+          - type: monitor
+            title: Media admin
+            css-class: bealv-internal
+            cache: 1m
+            sites:
+              - title: Sonarr | Series library and downloads
+                url: https://sonarr.bealv.lan
+                icon: di:sonarr
+                timeout: 8s
+              - title: Radarr | Film library and downloads
+                url: https://radarr.bealv.lan
+                icon: di:radarr
+                timeout: 8s
+              - title: Prowlarr | Search sources for downloads
+                url: https://prowlarr.bealv.lan
+                icon: di:prowlarr
+                timeout: 8s
+              - title: Bazarr | Subtitles
+                url: https://bazarr.bealv.lan
+                icon: di:bazarr
+                timeout: 8s
+              - title: qBittorrent | Download client
+                url: https://qbittorrent.bealv.lan
+                icon: di:qbittorrent
+                timeout: 8s
+              - title: Requestrr | Requests from Discord
+                url: https://requestrr.bealv.lan
+                icon: di:requestrr
+                timeout: 8s
+              - title: FMD2 | Manga downloads
+                url: https://fmd2.bealv.lan
+                icon: mdi:book-arrow-down
+                timeout: 8s
+              - title: Komf | Manga details for Komga
+                url: https://komf.bealv.lan
+                icon: mdi:book-information-variant
+                timeout: 8s
+          - type: bookmarks
+            title: Code
+            groups:
+              - links:
+                  - title: Bealvio on GitHub
+                    url: https://github.com/orgs/Bealvio/repositories
+                    description: All Bealv repositories
+                    icon: auto-invert di:github
+                  - title: didactiklabs on GitHub
+                    url: https://github.com/orgs/didactiklabs/repositories
+                    description: All didactiklabs repositories
+                    icon: auto-invert di:github
+          # Kubernetes nodes of both clusters, from the central Mimir.
+          - type: custom-api
+            title: Nodes
+            cache: 1m
+            url: https://mimir.bealv-mgmt.lan/prometheus/api/v1/query
+            parameters:
+              query: 100 * (1 - avg by (cluster, instance) (rate(node_cpu_seconds_total{job="node-exporter",mode="idle"}[5m])))
+            subrequests:
+              mem:
+                url: https://mimir.bealv-mgmt.lan/prometheus/api/v1/query
+                parameters:
+                  query: 100 * (1 - sum by (instance) (node_memory_MemAvailable_bytes{job="node-exporter"}) / sum by (instance) (node_memory_MemTotal_bytes{job="node-exporter"}))
+              disk:
+                url: https://mimir.bealv-mgmt.lan/prometheus/api/v1/query
+                parameters:
+                  query: 100 * max by (instance) (rate(node_disk_io_time_seconds_total{job="node-exporter",device="sda"}[5m]))
+            template: |
+              {{ $mem := (.Subrequest "mem").JSON.Array "data.result" }}
+              {{ $disk := (.Subrequest "disk").JSON.Array "data.result" }}
+              <ul class="list list-gap-10">
+              {{ range sortByString "metric.instance" "asc" (.JSON.Array "data.result") }}
+                {{ $n := .String "metric.instance" }}
+                <li class="flex justify-between items-center gap-10">
+                  <div class="min-width-0">
+                    <span class="color-highlight size-h4 block text-truncate">{{ $n }}</span>
+                    <span class="size-h6 color-subdue">{{ .String "metric.cluster" }}</span>
+                  </div>
+                  <span class="size-h5 shrink-0">
+                    CPU <span class="{{ if ge (.Float "value.1") 85.0 }}color-negative{{ else }}color-highlight{{ end }}">{{ printf "%.0f" (.Float "value.1") }}%</span>
+                    · RAM {{ range $mem }}{{ if eq (.String "metric.instance") $n }}<span class="{{ if ge (.Float "value.1") 90.0 }}color-negative{{ else }}color-highlight{{ end }}">{{ printf "%.0f" (.Float "value.1") }}%</span>{{ end }}{{ end }}
+                    · disk busy {{ range $disk }}{{ if eq (.String "metric.instance") $n }}<span class="{{ if ge (.Float "value.1") 85.0 }}color-negative{{ else }}color-highlight{{ end }}">{{ printf "%.0f" (.Float "value.1") }}%</span>{{ end }}{{ end }}
+                  </span>
+                </li>
+              {{ end }}
+              </ul>
