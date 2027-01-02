@@ -40,7 +40,7 @@ spec:
         # RPCU Party's plugin (../party). Built for one Jellyfin version: an
         # upgrade of the image below needs a build for that version.
         - name: party-bridge
-          image: zot.rpcu.io/public/party-bridge:c4016dee
+          image: zot.rpcu.io/public/party-bridge:b868cf2c
           command:
             - sh
             - -c
@@ -61,6 +61,10 @@ spec:
                 secretKeyRef:
                   name: party-bridge
                   key: key
+            # "Watch together" button in Jellyfin's web page. Only Jellyfin
+            # calls it (server side), so the in-cluster Service is enough.
+            - name: PARTY_URL
+              value: http://party:8080
             - name: MALLOC_TRIM_THRESHOLD_
               value: "100000"
           resources:

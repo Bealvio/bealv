@@ -31,7 +31,7 @@ spec:
       containers:
         - name: party
           # Same commit as `party-bridge` in ../jellyfin/deploy.yaml.
-          image: zot.rpcu.io/public/party:c4016dee
+          image: zot.rpcu.io/public/party:b868cf2c
           env:
             - name: PARTY_PUBLIC_URL
               value: https://party.bealv.io
