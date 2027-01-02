@@ -172,6 +172,7 @@ Same palette and logo on Jellyfin, Komga, Seerr and Vaultwarden (`<app>/branding
 
 - Images are RPCU's (`zot.rpcu.io/public/party` and `party-bridge`, tag = commit of `RPCU/party`), not rebuilt here and ignored by Renovate. Keep both on the same commit.
 - `party-bridge` is an initContainer of Jellyfin that copies a plugin into `/config/plugins`. It is built for one Jellyfin version (`jellyfin-bridge/PartyBridge.csproj`): **before merging a Jellyfin upgrade, check that a build for it exists** and bump it in the same PR.
+- Jellyfin's `PARTY_URL` (`http://party:8080`) turns on the plugin's "Watch together" button and home-page banner in Jellyfin's web page (not its native apps). Only Jellyfin's server calls that address (`/api/app/…` with the bridge key); the links it shows come from Party's `PARTY_PUBLIC_URL`.
 - Sign-in is Zitadel (`PARTY_SIGN_IN` left at `openid`). Whoever's Jellyfin account isn't found links it once in Party ("Link my Jellyfin") with a Quick Connect code, so keep Quick Connect on in Jellyfin.
 - The accounts that existed on 2026-12-27 were linked by hand: files in `plugins/configurations/TwoFactorAuth/users` on Jellyfin's volume, in the format of the "Jellyfin Security" plugin, which Bealv doesn't use. They win over a Quick Connect link. Remove them before installing that plugin.
 
