@@ -88,7 +88,7 @@ What is covered:
 
 Other details:
 
-- Commits and PR titles look like `chore(deps): update <dep> to <version>`. Updates must be at least 2 days old (except `zot.bealv.io/*`). No automerge; no CI checks, so review is manual.
+- Commits and PR titles look like `chore(deps): update <dep> to <version>`. Updates must be at least 2 days old (except `zot.bealv.io/*`). No CI checks, so review is manual, except for the **safe apps** (last `packageRules` in `renovate.json5`): patch and minor updates of the linuxserver *arr apps, trek, glance, portfolio, komf, cloudflared, alpine and velero-ui automerge (rebase, `ignoreTests` since there is no CI) on Renovate's next run; glance and portfolio only patches while on 0.x. Only add an app there if its failure stays in that app: no other app depends on it, no migration that can't be undone, no version coupling (jellyfin/party-bridge, zitadel, immich, komga, vaultwarden, seerr stay manual). GHCR has no release dates, so the *arr nightlies automerge without the 2-day wait.
 - GitHub only allows **rebase merges** (`gh pr merge --rebase`).
 - ⚠️ Never let a chart `version:` become a `sha256-…` string. updatecli's digest mode once pinned the immich chart to a cosign signature tag, which is not a chart, and broke the HelmRelease.
 
