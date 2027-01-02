@@ -11,12 +11,13 @@
     ":disableRateLimiting",
   ],
   labels: ["dependencies"],
-  // No automerge: every update is reviewed (and Flux deploys main right away).
+  // No automerge by default: every update is reviewed (and Flux deploys main
+  // right away). Only the "safe apps" rules below automerge.
   automerge: false,
   // Let fresh releases settle before proposing them.
   minimumReleaseAge: "2 days",
   // Registries without release dates (GHCR, OCI charts) are proposed at once
-  // instead of staying pending forever. Everything is still reviewed by hand.
+  // instead of staying pending forever (the safe-apps automerge included).
   minimumReleaseAgeBehaviour: "timestamp-optional",
   // The update-chan app has no "Commit statuses" permission: don't publish
   // renovate/* status checks (a 403 there makes Renovate abort the run).
@@ -191,6 +192,41 @@
       matchManagers: ["github-actions"],
       groupName: "github actions",
       schedule: ["before 6am on monday"],
+    },
+    {
+      // Apps whose failure stays in the app: no other app depends on them, no
+      // migration that can't be undone by hand, no version coupling. Not here on
+      // purpose: jellyfin (party-bridge), zitadel, immich, komga, vaultwarden
+      // (schema migrations), seerr (fork), operators, gateways, charts of infra.
+      // There is no CI: ignoreTests lets Renovate merge (rebase, the only method
+      // allowed) on its next run. Majors are still reviewed by hand.
+      description: "Safe apps: automerge patch and minor updates",
+      matchDepNames: [
+        "ghcr.io/linuxserver/bazarr",
+        "ghcr.io/linuxserver/prowlarr",
+        "ghcr.io/linuxserver/radarr",
+        "ghcr.io/linuxserver/sonarr",
+        "mauriceboe/trek",
+        "glanceapp/glance",
+        "banhcanh/portfolio",
+        "sndxr/komf",
+        "cloudflare/cloudflared",
+        "alpine",
+        "velero-ui",
+      ],
+      matchUpdateTypes: ["patch", "minor"],
+      automerge: true,
+      automergeType: "pr",
+      automergeStrategy: "rebase",
+      platformAutomerge: false,
+      ignoreTests: true,
+    },
+    {
+      description: "Safe apps on 0.x: a minor may break, only patches automerge",
+      matchDepNames: ["glanceapp/glance", "banhcanh/portfolio"],
+      matchCurrentVersion: "/^v?0\\./",
+      matchUpdateTypes: ["minor"],
+      automerge: false,
     },
   ],
 }
